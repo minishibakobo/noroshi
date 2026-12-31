@@ -1,6 +1,6 @@
 # ブラウザのページの使い方
 
-`web/dist/noroshi.html`は、文を音かQRコードで別の端末に送るページです。1つのファイルで動き、通信はしません。
+<https://minishibakobo.github.io/noroshi/>は、文を音かQRコードで別の端末に送るページです。中身は`web/dist/noroshi.html`の1つのファイルで、開いたあとは通信しません。
 
 上で「音」か「QR」を、その下で「送る」「受ける」「設定」を選びます。「受ける」の横の数は、届いた数です。
 
@@ -12,10 +12,10 @@ Google Meetの通話で送る方法は、[meet.md](meet.md)にあります。
 
 | したいこと | 開き方 |
 | --- | --- |
-| パソコンで試す | ファイルをChromeで開く。マイクとカメラも使えます |
-| Safariで開く | 下のコマンドを実行し、`http://localhost:8080/noroshi.html`を開く |
-| スマホから送り、パソコンで受ける | パソコンで下のコマンドを実行し、`http://localhost:8080/noroshi.html`を開く。同じWi-Fiのスマホで`http://（パソコンの名前かIPアドレス）:8080/noroshi.html`を開く |
-| スマホで受ける | ファイルを、GitHub Pagesなど`https`で開ける場所に置く |
+| パソコンやスマホで、送る、受ける | <https://minishibakobo.github.io/noroshi/>を開く |
+| 手元のファイルを使う | ファイルをChromeで開く。マイクとカメラも使えます |
+| 手元のファイルをSafariで開く | 下のコマンドを実行し、`http://localhost:8080/noroshi.html`を開く |
+| 手元のファイルで、スマホから送り、パソコンで受ける | パソコンで下のコマンドを実行し、`http://localhost:8080/noroshi.html`を開く。同じWi-Fiのスマホで`http://（パソコンの名前かIPアドレス）:8080/noroshi.html`を開く |
 
 ```sh
 python3 -m http.server 8080 --directory web/dist

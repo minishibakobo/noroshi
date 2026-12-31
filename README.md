@@ -7,13 +7,15 @@ conversion and depends on no other gem, so you take only the ones you need and c
 
 ## Try it in a browser
 
-[`web/dist/noroshi.html`](web/dist/noroshi.html) is a complete demo in one file. It runs these gems in PicoRuby compiled to
-WebAssembly and loads nothing from the network. Its interface is in Japanese.
+**<https://minishibakobo.github.io/noroshi/>** runs these gems in PicoRuby compiled to WebAssembly. Its interface is in Japanese.
 
-1. Download the file and open it in Chrome.
+1. Open the page in Chrome.
 2. Press **QR**, check **カメラを使わず、このページの中で読む** ("read inside this page, without a camera") and press the
    **送る** ("send") button below the text. A QR code appears.
 3. The badge on **受ける** ("receive") changes to 1: the page has read its own code.
+
+The page is one file, [`web/dist/noroshi.html`](web/dist/noroshi.html), and loads nothing else from the network. You can also
+download it and open it from the disk.
 
 To send between two devices, see [docs/browser.md](docs/browser.md); to send through a Google Meet call in Chrome, see
 [docs/meet.md](docs/meet.md) (both Japanese).
