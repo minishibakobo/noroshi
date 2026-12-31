@@ -1,0 +1,25 @@
+module OOK
+  # One byte for each bit, 0 or 1.
+  type bits = String
+
+  # Times of light in microseconds, as signed 32-bit little-endian integers: on is positive and off
+  # negative.
+  type blinks = String
+
+  class Modulator
+    @baud: Integer
+
+    def initialize: (baud: Integer) -> void
+    def modulate: (bits bits) -> blinks
+  end
+
+  class Demodulator
+    @state: OOKKernel::state
+
+    def initialize: (baud: Integer, ?max_run: Integer) -> void
+    def demodulate: (blinks blinks) -> bits
+  end
+
+  # @private
+  def self.check: (Integer baud) -> void
+end

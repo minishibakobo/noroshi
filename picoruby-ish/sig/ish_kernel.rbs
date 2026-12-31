@@ -1,0 +1,52 @@
+# The computation behind Ish. A program uses Ish::Encoder and Ish::Decoder.
+# @private
+module IshKernel
+  # What a decoder remembers between two pieces of text, of a size that never changes.
+  type state = String
+
+  STATE_SIZE: Integer
+  LINE: Integer
+  NAME: Integer
+  FIRST: Integer
+  COME: Integer
+  ROWS: Integer
+  LAST: Integer
+  EIGHT: Array[Integer]
+
+  def self.width: (Integer l) -> Integer
+  def self.character: (Integer value) -> Integer
+  def self.value: (Integer c) -> Integer
+  def self.eight: (Integer c) -> Integer
+  def self.kanji: (Integer v, bool second) -> Integer
+  def self.kanji_value: (Integer c, bool second) -> Integer
+  def self.half?: (Integer c) -> bool
+  def self.crc: (Integer crc, String bytes, Integer at, Integer size) -> Integer
+  def self.seal: (String line, Integer size) -> void
+  def self.write_line: (String line, Integer l) -> String
+  def self.write_seven: (String line) -> String
+  def self.read_line: (String text, Integer at, Integer l) -> String
+  def self.first_line: (String name, Integer size, Integer l) -> String
+  def self.bits_of: (Integer l) -> Integer
+  def self.head: (String name, Integer size, Integer l) -> String
+  def self.blocks: (String data, Integer l) -> String
+  def self.empty_block: (Integer l) -> String
+  def self.sealed: (String block, Integer row, Integer l) -> String
+  def self.missing_sums: (String s, Integer at, Integer a, Integer b, Integer l) -> String
+  def self.init: () -> String
+  def self.step: (String state, String text) -> String
+  def self.finish: (String state) -> String
+  def self.file_name: (String state) -> String
+  def self.file_size: (String state) -> Integer
+  def self.phase: (String state) -> Integer
+  def self.take_line: (String st, Integer length) -> String
+  def self.long_name: (String st, Integer length) -> void
+  def self.begin_file: (String st, String line) -> void
+  def self.long_for?: (String long, String short) -> bool
+  def self.clear_block: (String st) -> void
+  def self.rows_here: (String st) -> Integer
+  def self.last_block_whole?: (String st) -> bool
+  def self.end_block: (String st) -> String
+  def self.recover: (String st, Integer rows) -> bool
+  def self.get: (String s, Integer i) -> Integer
+  def self.put: (String s, Integer i, Integer v) -> void
+end

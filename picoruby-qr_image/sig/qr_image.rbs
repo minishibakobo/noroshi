@@ -1,0 +1,16 @@
+module QRImage
+  # One byte for each place of a picture, 0 for black to 255 for white.
+  type picture = String
+
+  # One byte for each dot, 1 for black.
+  type dots = String
+
+  class Finder
+    def initialize: (width: Integer, height: Integer) -> void
+    def find: (picture picture) -> Array[dots]
+
+    private
+
+    def open: (Integer width, Integer height) -> void
+  end
+end

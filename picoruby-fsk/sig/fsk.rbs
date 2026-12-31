@@ -1,0 +1,29 @@
+module FSK
+  # One byte for each bit, 0 or 1.
+  type bits = String
+
+  # Signed 16-bit little-endian samples of one channel.
+  type pcm = String
+
+  class Modulator
+    @sample_rate: Integer
+    @baud: Integer
+    @mark: Integer
+    @space: Integer
+    @amplitude: Integer
+
+    def initialize: (sample_rate: Integer, baud: Integer, ?mark: Integer, ?space: Integer, ?amplitude: Integer) -> void
+    def modulate: (bits bits) -> pcm
+  end
+
+  class Demodulator
+    @state: FSKKernel::state
+
+    def initialize: (sample_rate: Integer, baud: Integer, ?mark: Integer, ?space: Integer, ?squelch: Integer) -> void
+    def demodulate: (pcm pcm) -> bits
+    def carrier?: () -> bool
+  end
+
+  # @private
+  def self.check: (Integer sample_rate, Integer baud, Integer mark, Integer space) -> void
+end

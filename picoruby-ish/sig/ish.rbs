@@ -1,0 +1,33 @@
+module Ish
+  type form = :jis7 | :jis8 | :sjis
+
+  class Encoder
+    FORMS: Hash[form, Integer]
+
+    @name: String
+    @bytes: Integer
+    @size: Integer?
+    @left: Integer?
+    @kept: String
+    @check: Integer
+
+    def initialize: (name: String, ?form: form, ?size: Integer?) -> void
+    def encode: (String data) -> String
+  end
+
+  class Decoder
+    @state: IshKernel::state
+
+    def initialize: () -> void
+    def decode: (String text) -> String
+    def finish: () -> String
+    def name: () -> String?
+    def size: () -> Integer?
+    def complete?: () -> bool
+    def failed?: () -> bool
+
+    private
+
+    def take: (String out) -> String
+  end
+end

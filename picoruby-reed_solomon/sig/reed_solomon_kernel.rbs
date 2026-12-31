@@ -1,0 +1,11 @@
+# The computation behind ReedSolomon. A program uses ReedSolomon::Encoder and ReedSolomon::Decoder.
+# @private
+module ReedSolomonKernel
+  def self.tables: (Integer polynomial) -> Array[Integer]
+  def self.times: (Array[Integer] t, Integer a, Integer b) -> Integer
+  def self.over: (Array[Integer] t, Integer a, Integer b) -> Integer
+  def self.encode: (String bytes, Integer data, Integer check, Integer polynomial, Integer first_root) -> String
+  def self.decode: (String bytes, String marks, Integer data, Integer check, Integer polynomial, Integer first_root) -> String
+  def self.correct: (String out, String marks, Integer column, Integer size, Integer parts, Integer check, Integer first_root, Array[Integer] t) -> bool
+  def self.values_at_roots: (String out, Integer column, Integer size, Integer parts, Integer check, Integer first_root, Array[Integer] t, Array[Integer] sums) -> bool
+end

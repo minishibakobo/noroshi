@@ -1,0 +1,26 @@
+module QR
+  # One byte for each dot, 1 for black.
+  type dots = String
+  type correction = :low | :medium | :quartile | :high
+
+  class Encoder
+    LEVELS: Array[correction]
+
+    @version: Integer
+    @level: Integer
+    @margin: Integer
+
+    attr_reader side: Integer
+    attr_reader capacity: Integer
+
+    def initialize: (version: Integer, ?correction: correction, ?margin: Integer) -> void
+    def encode: (String bytes) -> dots
+  end
+
+  class Decoder
+    @margin: Integer
+
+    def initialize: (?margin: Integer) -> void
+    def decode: (dots dots) -> String?
+  end
+end

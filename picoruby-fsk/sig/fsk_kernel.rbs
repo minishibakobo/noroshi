@@ -1,0 +1,22 @@
+# The computation behind FSK. A program uses FSK::Modulator and FSK::Demodulator.
+# @private
+module FSKKernel
+  # What a demodulator remembers between two pieces of sound, of a size that never changes.
+  type state = String
+
+  STATE_SIZE: Integer
+  SINE16: Array[Integer]
+  SINE8: Array[Integer]
+
+  def self.init: (Integer sample_rate, Integer baud, Integer mark, Integer space, Integer squelch) -> state
+  def self.step: (state state, FSK::pcm pcm) -> String
+  def self.carrier?: (state state) -> bool
+  def self.modulate: (FSK::bits bits, Integer sample_rate, Integer baud, Integer mark, Integer space, Integer amplitude) -> FSK::pcm
+
+  def self.louder?: (Integer m, Integer s, Integer mark_low, Integer mark_high, Integer space_low, Integer space_high) -> bool
+  def self.weight: (Integer strong, Integer weak) -> Integer
+  def self.replace: (Array[Integer] ring, Array[Integer] sums, Integer at, Integer v) -> void
+  def self.magnitude: (Integer a, Integer b) -> Integer
+  def self.get: (String s, Integer word) -> Integer
+  def self.put: (String s, Integer word, Integer v) -> void
+end

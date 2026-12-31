@@ -1,0 +1,21 @@
+diff --git a/components/picoruby-esp32/build_config/xtensa-esp-picoruby.rb b/components/picoruby-esp32/build_config/xtensa-esp-picoruby.rb
+index e4990f4..1f6434a 100644
+--- a/components/picoruby-esp32/build_config/xtensa-esp-picoruby.rb
++++ b/components/picoruby-esp32/build_config/xtensa-esp-picoruby.rb
+@@ -80,4 +80,16 @@ MRuby::CrossBuild.new('esp32-picoruby') do |conf|
+   conf.gem core: 'picoruby-net-mqtt'
+   conf.gem core: 'picoruby-net-ntp'
+   conf.gem core: 'picoruby-adafruit_sk6812'
++
++  # NOROSHI_DIR names a clone of noroshi; NOROSHI_NATIVE=1 compiles the kernels with spinel in one set.
++  if ENV["NOROSHI_DIR"]
++    require "#{ENV['NOROSHI_DIR']}/build_config/gems"
++    %w[wav fragment].each { |name| conf.gem gemdir: "#{NOROSHI}/picoruby-#{name}" }
++    KERNEL_GEMS.each do |name|
++      conf.gem(gemdir: "#{NOROSHI}/picoruby-#{name}") do |spec|
++        spec.rbfiles.reject! { |file| File.basename(file) == "#{name}_kernel.rb" } if KERNEL_SETS.flatten.include?(name)
++      end
++    end
++    KERNEL_SETS.each_with_index { |names, i| Kernels.add(conf, names, set: i == 0 ? "kernels_native" : "kernels_native#{i + 1}") }
++  end
+ end

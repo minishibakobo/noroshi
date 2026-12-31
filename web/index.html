@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>noroshi 音とQRで文を送る</title>
+<meta name="description" content="A tool that sends a text to another device without a network: by two tones from the speaker to a microphone, or by QR codes on the screen to a camera. One page sends, receives and sets both, on one screen of a phone. It counts what arrived and tells what is missing. PicoRuby runs in the page as WebAssembly. Also called an acoustic modem and animated QR codes.">
+<style>
+:root { color-scheme: light dark; --fire: light-dark(#c2410c, #fb923c); --on-fire: light-dark(#fff, #1c1917); --line: color-mix(in srgb, currentColor 22%, transparent); --soft: color-mix(in srgb, currentColor 68%, transparent); }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { margin: 0; background: Canvas; color: CanvasText; font: 1rem/1.4 system-ui, sans-serif; }
+#app { position: fixed; top: 0; left: 0; right: 0; height: 100dvh; margin: 0 auto; max-width: 32rem; padding: .5rem .75rem; display: flex; flex-direction: column; gap: .5rem; }
+p { margin: 0; }
+#device:empty { display: none; }
+nav { display: flex; gap: .25rem; flex: none; }
+nav button { flex: 1; position: relative; }
+button, select, textarea, input[type=number] { font: inherit; min-height: 2.75rem; padding: .25rem .7rem; border: 1px solid var(--line); border-radius: .5rem; }
+button, .button { cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: .5; cursor: default; }
+button.main, nav [aria-pressed=true] { background: var(--fire); color: var(--on-fire); border-color: var(--fire); }
+.badge:not(:empty) { margin-left: .4rem; padding: 0 .45rem; border-radius: 1rem; background: CanvasText; color: Canvas; font-size: .8rem; }
+textarea { flex: none; width: 100%; height: 5.5rem; resize: none; }
+section { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .5rem; }
+.row, .tone { display: flex; gap: .5rem; align-items: center; flex: none; }
+.row > button, .row > .button { flex: 1; text-align: center; justify-content: center; }
+.tone { white-space: nowrap; }
+label { display: inline-flex; gap: .5rem; align-items: center; min-height: 2.5rem; }
+.button { border: 1px solid var(--line); border-radius: .5rem; min-height: 2.75rem; padding: 0 .7rem; }
+.button:focus-within { outline: 2px solid var(--fire); }
+.button input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+input[type=number] { width: 6rem; flex: none; }
+input[type=range], progress { flex: 1; width: 100%; accent-color: var(--fire); }
+input[type=range] { min-height: 2.75rem; margin: 0; }
+progress { height: .7rem; }
+.soft { color: var(--soft); font-size: .875rem; }
+.clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; flex: none; }
+.counts b { font-size: 1.25rem; font-variant-numeric: tabular-nums; margin: 0 .6rem 0 .2rem; }
+#carrier { border: 1px solid var(--line); border-radius: 1rem; padding: 0 .6rem; font-size: .875rem; white-space: nowrap; }
+#carrier.on { background: var(--fire); border-color: var(--fire); color: var(--on-fire); }
+#problem, #reason { color: var(--fire); }
+#problem { position: absolute; left: .75rem; right: .75rem; bottom: .5rem; padding: .6rem .8rem; background: Canvas; border: 1px solid var(--fire); border-radius: .5rem; font-size: .9375rem; }
+#problem:empty { display: none; }
+ol { list-style: none; margin: 0; padding: 0; flex: 1 1 4rem; min-height: 0; overflow-y: auto; border-top: 1px solid var(--line); }
+li { padding: .3rem 0; border-bottom: 1px solid var(--line); }
+li time { display: block; color: var(--soft); font-size: .8125rem; }
+li span { overflow-wrap: anywhere; white-space: pre-wrap; }
+#code { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; image-rendering: pixelated; background: #fff; }
+.frame { flex: 4 1 0; min-height: 0; container-type: size; display: grid; place-items: center; background: color-mix(in srgb, currentColor 6%, transparent); border-radius: .5rem; }
+#view { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); overflow: hidden; background: #000; border-radius: .5rem; }
+#video { width: 100%; height: 100%; object-fit: cover; }
+#view.wide { width: 100cqw; height: 100cqh; }
+.wide #video { object-fit: contain; }
+#video.front { transform: scaleX(-1); }
+/* the view that is turned to */
+#app[data-mode=sound] [data-in^=codes], #app[data-mode=codes] [data-in^=sound] { display: none; }
+#app:not([data-tab=send]) [data-in$=send], #app:not([data-tab=receive]) [data-in$=receive], #app:not([data-tab=settings]) [data-in$=settings] { display: none; }
+/* codes in place of the text, and the text alone above a keyboard */
+#show, .showing [data-in$=send]:not(#show) { display: none; }
+#app.showing[data-mode=codes][data-tab=send] #show { display: flex; }
+/* the code alone, on all of the page */
+#app.full { max-width: none; height: 100dvh !important; padding: 0; transform: none !important; }
+#app.full[data-mode=codes][data-tab=send] #show { position: fixed; inset: 0; z-index: 1; display: grid; place-items: center; background: #fff; cursor: pointer; }
+.full #show > :not(#code) { display: none; }
+.typing nav, .typing section { display: none !important; }
+nav, section, textarea, .row { visibility: hidden; }
+.ready nav, .ready section, .ready textarea, .ready .row { visibility: visible; }
+.ready #state { display: none; }
+</style>
+</head>
+<body>
+<div id="app" data-mode="sound" data-tab="send">
+  <nav aria-label="送り方">
+    <button type="button" data-mode="sound" aria-pressed="true">音</button>
+    <button type="button" data-mode="codes" aria-pressed="false">QR</button>
+  </nav>
+  <nav aria-label="すること">
+    <button type="button" data-tab="send" aria-pressed="true">送る</button>
+    <button type="button" data-tab="receive" aria-pressed="false">受ける<span id="sound-badge" class="badge" data-in="sound"></span><span id="code-badge" class="badge" data-in="codes"></span></button>
+    <button type="button" data-tab="settings" aria-pressed="false">設定</button>
+  </nav>
+  <p id="device" class="soft" role="status"></p>
+  <p id="state" role="status">PicoRubyを読み込んでいます</p>
+
+  <textarea id="text" data-in="send" aria-label="送る文" placeholder="送る文" autocomplete="off">のろし</textarea>
+  <div class="row" data-in="send">
+    <button type="button" id="send" class="main">送る</button>
+    <button type="button" id="series" data-in="sound">試しに10通続けて</button>
+  </div>
+
+  <section data-in="sound send">
+    <p id="sending" class="soft" role="status"></p>
+    <p id="tuned" class="soft"></p>
+    <label><input type="checkbox" id="sound-inside"> 音を出さず、このページの中で受ける</label>
+    <p class="soft">相手も同じページを開き、「受ける」で受けます。音の高さと速さは、両方で同じにします。</p>
+  </section>
+
+  <section data-in="sound receive">
+    <div class="row">
+      <button type="button" id="listen">マイクを入れる</button>
+      <button type="button" id="sound-tab" hidden>タブを取り込む</button>
+      <label class="button">録音から<input type="file" id="sound-file" accept="audio/*,video/mp4,.wav,.m4a"></label>
+    </div>
+    <div class="row"><progress id="level" max="1" value="0" aria-label="音の大きさ"></progress><span id="decibels" class="soft"></span><span id="carrier">相手の音</span></div>
+    <div class="tone soft">1の音<progress id="mark-strength" max="1" value="0" aria-label="1の音の強さ"></progress><span id="mark-told"></span></div>
+    <div class="tone soft">0の音<progress id="space-strength" max="1" value="0" aria-label="0の音の強さ"></progress><span id="space-told"></span></div>
+    <p id="microphone" class="soft clip">マイクは切っています</p>
+    <p class="counts soft">届いた<b id="sound-arrived">0</b>検査が合わず捨てた<b id="sound-dropped">0</b></p>
+    <p id="series-told" class="soft"></p>
+    <ol id="sound-log"></ol>
+  </section>
+
+  <section data-in="sound settings">
+    <div class="row">
+      <button type="button" id="usual">いつもの音</button>
+      <button type="button" id="quiet">聞こえにくい音</button>
+    </div>
+    <div class="tone"><label for="mark">1の音</label><input type="range" id="mark-slider" min="300" max="22000" step="10" aria-label="1の音の高さ"><input type="number" id="mark" min="1" max="96000" step="1" inputmode="numeric">Hz</div>
+    <div class="tone"><label for="space">0の音</label><input type="range" id="space-slider" min="300" max="22000" step="10" aria-label="0の音の高さ"><input type="number" id="space" min="1" max="96000" step="1" inputmode="numeric">Hz</div>
+    <p id="reason" role="alert"></p>
+    <p id="high" class="soft" hidden>子どもや犬、猫には聞こえることがあります。音量を上げたまま耳に近づけないでください。</p>
+    <div class="row"><label>速さ <select id="baud"><option value="100">100 bps</option><option value="300">300 bps</option></select></label><button type="button" id="sound-clear">数え直す</button></div>
+    <label id="processed-label"><input type="checkbox" id="processed"> 声をきれいにする処理（入れると届きにくくなります）</label>
+    <p id="busy" class="soft"></p>
+  </section>
+
+  <section data-in="codes send">
+    <label><input type="checkbox" id="lines"> 1行を1通にして、続けて出す</label>
+    <label><input type="checkbox" id="plain"> 番号を付けない（ふつうのQRリーダー用）</label>
+    <label><input type="checkbox" id="code-inside"> カメラを使わず、このページの中で読む</label>
+    <p class="soft">相手も同じページを開き、「受ける」で受けます。</p>
+  </section>
+
+  <section id="show" data-in="codes send">
+    <canvas id="code" role="img" aria-label="QRコード"></canvas>
+    <p id="place" class="soft"></p>
+    <div class="row">
+      <span id="turn" class="row"><button type="button" id="back">前へ</button><button type="button" id="next">次へ</button></span>
+      <button type="button" id="full">大きく</button>
+      <button type="button" id="stop">文に戻る</button>
+    </div>
+  </section>
+
+  <section data-in="codes receive">
+    <div class="row">
+      <button type="button" id="look">カメラを入れる</button>
+      <button type="button" id="code-tab" hidden>タブを取り込む</button>
+      <label class="button">写真から<input type="file" id="code-file" accept="image/*"></label>
+      <label id="front-label"><input type="checkbox" id="front">画面側</label>
+    </div>
+    <div class="frame"><div id="view" hidden><video id="video" autoplay playsinline muted></video></div></div>
+    <p id="camera" class="soft clip">カメラは切っています</p>
+    <div id="pieces" class="row" hidden><progress id="bar" max="1" value="0" aria-label="集まった枚数"></progress><span id="pieces-count" class="soft"></span></div>
+    <p class="counts soft">届いた<b id="code-arrived">0</b>見た絵<b id="seen">0</b>読めた<b id="read">0</b>失敗<b id="failed">0</b></p>
+    <p id="missing" class="soft clip"></p>
+    <ol id="code-log"></ol>
+  </section>
+
+  <section data-in="codes settings">
+    <label>細かさ <select id="version"><option value="3">粗い（読みやすい）</option><option value="6" selected>普通</option><option value="10">細かい（速い）</option></select></label>
+    <label>切り替え <select id="speed"><option value="0">手で送る</option><option value="0.5">2秒に1枚</option><option value="1">毎秒1枚</option><option value="2">毎秒2枚</option><option value="4" selected>毎秒4枚</option><option value="8">毎秒8枚</option><option value="15">毎秒15枚</option><option value="30">毎秒30枚</option></select></label>
+    <div class="row"><button type="button" id="code-clear">数え直す</button></div>
+    <p class="soft">1通ごとに番号が付きます。同じQRは何度映しても1通と数え、もう一度「送る」を押すと新しい1通になります。</p>
+    <p id="spent" class="soft"></p>
+  </section>
+
+  <p id="problem" role="alert"></p>
+</div>
+<script type="module" id="start">
+import { start } from "./main.js";
+import create from "./picoruby.js";
+const read = async (name) => (await fetch(name)).arrayBuffer();
+const programs = ["page.rb", "sound.rb", "codes.rb", "main.rb"];
+const [wasm, ...ruby] = await Promise.all(["picoruby.wasm", ...programs].map(read));
+start({ create, wasm, ruby: ruby.map((part) => new TextDecoder().decode(part)).join("\n") }).catch((error) => { document.getElementById("state").textContent = String(error); });
+</script>
+</body>
+</html>

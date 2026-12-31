@@ -1,0 +1,9 @@
+# The computation behind NRZI. A program uses NRZI::Encoder and NRZI::Decoder.
+# @private
+module NRZIKernel
+  # The last level, one byte.
+  type state = String
+
+  def self.encode: (state level, NRZI::bits bits) -> NRZI::bits
+  def self.decode: (state level, NRZI::bits levels) -> NRZI::bits
+end

@@ -1,0 +1,16 @@
+# The computation behind OOK. A program uses OOK::Modulator and OOK::Demodulator.
+# @private
+module OOKKernel
+  # What a demodulator remembers between two pieces of light, of a size that never changes.
+  type state = String
+
+  STATE_SIZE: Integer
+  LONGEST: Integer
+
+  def self.init: (Integer baud, Integer max_run) -> state
+  def self.step: (state state, OOK::blinks blinks) -> String
+  def self.modulate: (OOK::bits bits, Integer baud) -> OOK::blinks
+
+  def self.get: (String s, Integer word) -> Integer
+  def self.put: (String s, Integer word, Integer v) -> void
+end

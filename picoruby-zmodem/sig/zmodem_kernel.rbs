@@ -1,0 +1,28 @@
+# The computation behind Zmodem. A program uses Zmodem::Sender and Zmodem::Receiver.
+# @private
+module ZmodemKernel
+  # What a reader remembers between two pieces of input, of a size that never changes.
+  type state = String
+
+  STATE_SIZE: Integer
+  KEPT: Integer
+  LARGEST: Integer
+
+  def self.crc16: (Integer crc, String bytes, Integer at, Integer size) -> Integer
+  def self.crc32: (String bytes, Integer at, Integer size) -> String
+  def self.check: (String bytes, Integer size, bool wide) -> String
+  def self.hex_header: (Integer kind, Integer position) -> String
+  def self.digit: (Integer value) -> Integer
+  def self.header: (Integer kind, Integer position, bool wide, bool all) -> String
+  def self.raw_header: (Integer kind, Integer position) -> String
+  def self.data: (String bytes, Integer letter, bool wide, bool all) -> String
+  def self.escape: (String bytes, bool all) -> String
+  def self.init: () -> state
+  def self.step: (state state, String input) -> String
+  def self.data_after?: (String token, state st) -> bool
+  def self.header_token: (state st, bool wide) -> String
+  def self.right?: (state st, Integer size, bool wide) -> bool
+  def self.number: (Integer byte) -> Integer
+  def self.get: (String s, Integer i) -> Integer
+  def self.put: (String s, Integer i, Integer v) -> void
+end

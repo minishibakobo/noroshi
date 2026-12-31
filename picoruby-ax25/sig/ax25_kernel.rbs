@@ -1,0 +1,14 @@
+# The computation behind AX25. A program uses AX25::Encoder and AX25::Decoder.
+# @private
+module AX25Kernel
+  # The destination, the source and the repeaters, with a space between two.
+  type addresses = String
+
+  def self.address?: (String text) -> bool
+  def self.encode: (addresses addresses, String info) -> String
+  def self.header: (String frame) -> addresses
+  def self.info: (String frame) -> String
+
+  def self.letter?: (Integer byte) -> bool
+  def self.addresses_in: (String frame) -> Integer
+end

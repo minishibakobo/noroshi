@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "noroshi for Google Meet",
+  "description": "Sends texts through a call: as a microphone and a camera that only the page of the call sees.",
+  "version": "0.1",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "sidePanel", "tabCapture"],
+  "action": { "default_title": "noroshi" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    { "matches": ["https://meet.google.com/*"], "js": ["device.js"], "world": "MAIN", "run_at": "document_start", "all_frames": true },
+    { "matches": ["https://meet.google.com/*"], "js": ["relay.js"], "run_at": "document_start", "all_frames": true }
+  ],
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" }
+}

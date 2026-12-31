@@ -1,0 +1,20 @@
+module Fragment
+  class Splitter
+    @size: Integer
+    @message: Integer
+
+    def initialize: (size: Integer) -> void
+    def split: (String bytes) -> Array[String]
+  end
+
+  class Joiner
+    @message: Integer
+    @pieces: Array[String?]
+
+    def initialize: () -> void
+    def join: (String piece) -> String?
+    def missing: () -> Array[Integer]
+    def incomplete: () -> String
+    def lost: () -> Array[Integer]
+  end
+end

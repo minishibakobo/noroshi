@@ -1,0 +1,9 @@
+{
+  "name": "noroshi-rp2040",
+  "private": true,
+  "type": "module",
+  "description": "Runs noroshi on emulated RP2040s",
+  "dependencies": {
+    "rp2040js": "1.4.4"
+  }
+}

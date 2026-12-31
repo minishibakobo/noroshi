@@ -1,0 +1,27 @@
+module ConvolutionalCode
+  # One byte for each bit, 0 or 1.
+  type bits = String
+
+  class Encoder
+    @constraint: Integer
+    @polynomials: Array[Integer]
+
+    def initialize: (?constraint: Integer, ?polynomials: Array[Integer]) -> void
+    def encode: (bits bits) -> bits
+  end
+
+  class Decoder
+    @state: ConvolutionalCodeKernel::state
+
+    def initialize: (?constraint: Integer, ?polynomials: Array[Integer], ?skip: Integer) -> void
+    def decode: (bits bits) -> bits
+    def finish: () -> bits
+
+    private
+
+    def take: (String out) -> bits
+  end
+
+  # @private
+  def self.check: (Integer constraint, Array[Integer] polynomials) -> void
+end

@@ -1,0 +1,22 @@
+module Morse
+  # Times of light in microseconds, as signed 32-bit little-endian integers: on is positive and off
+  # negative.
+  type blinks = String
+
+  class Encoder
+    @wpm: Integer
+
+    def initialize: (wpm: Integer) -> void
+    def encode: (String text) -> blinks
+  end
+
+  class Decoder
+    @state: MorseKernel::state
+
+    def initialize: (wpm: Integer) -> void
+    def decode: (blinks blinks) -> String
+  end
+
+  # @private
+  def self.check: (Integer wpm) -> void
+end

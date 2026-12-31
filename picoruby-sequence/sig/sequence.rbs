@@ -1,0 +1,30 @@
+module Sequence
+  # @private
+  HEAD: Integer
+
+  class Encoder
+    @session: Integer
+    @number: Integer
+
+    def initialize: (session: Integer) -> void
+    def encode: (String bytes) -> String
+  end
+
+  class Decoder
+    @window: Integer
+    @session: Integer?
+    @highest: Integer
+    @came: String
+
+    attr_reader number: Integer?
+
+    def initialize: (?window: Integer) -> void
+    def decode: (String bytes) -> String?
+    def seen?: (String bytes) -> bool
+    def missing: () -> Array[Integer]
+
+    private
+
+    def word: (String bytes, Integer at) -> Integer
+  end
+end

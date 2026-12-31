@@ -1,0 +1,20 @@
+# The computation behind Morse. A program uses Morse::Encoder and Morse::Decoder.
+# @private
+module MorseKernel
+  # What a decoder remembers between two pieces of light, of a size that never changes.
+  type state = String
+
+  STATE_SIZE: Integer
+  LONGEST: Integer
+  CODES: Array[Integer]
+
+  def self.init: (Integer wpm) -> state
+  def self.step: (state state, Morse::blinks blinks) -> String
+  def self.encode: (String text, Integer wpm) -> Morse::blinks
+  def self.unknown: (String text) -> Integer
+
+  def self.code_of: (Integer byte) -> Integer
+  def self.character: (Integer code) -> String
+  def self.get: (String s, Integer word) -> Integer
+  def self.put: (String s, Integer word, Integer v) -> void
+end

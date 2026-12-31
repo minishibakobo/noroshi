@@ -1,0 +1,20 @@
+# The computation behind T4. A program uses T4::Encoder and T4::Decoder.
+# @private
+module T4Kernel
+  WHITE: Array[Integer]
+  WHITE_SORTED: Array[Integer]
+  WHITE_STEPS: Array[Integer]
+  BLACK: Array[Integer]
+  BLACK_SORTED: Array[Integer]
+  BLACK_STEPS: Array[Integer]
+  ROW: Integer
+
+  def self.marks: (Integer count) -> String
+  def self.encode: (String dots, Integer width) -> String
+  def self.write: (String out, Integer n, Integer code) -> Integer
+  def self.init: (Integer width) -> String
+  def self.step: (String state, String bits) -> String
+  def self.run_of: (Integer code, Integer black) -> Integer
+  def self.get: (String s, Integer word) -> Integer
+  def self.put: (String s, Integer word, Integer v) -> void
+end

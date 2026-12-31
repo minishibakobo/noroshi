@@ -1,0 +1,18 @@
+module NRZI
+  # One byte for each bit, 0 or 1.
+  type bits = String
+
+  class Encoder
+    @level: NRZIKernel::state
+
+    def initialize: () -> void
+    def encode: (bits bits) -> bits
+  end
+
+  class Decoder
+    @level: NRZIKernel::state
+
+    def initialize: () -> void
+    def decode: (bits levels) -> bits
+  end
+end

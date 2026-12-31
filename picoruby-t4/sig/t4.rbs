@@ -1,0 +1,29 @@
+module T4
+  # One byte for each bit, 0 or 1.
+  type bits = String
+  # One byte for each dot, 1 for black.
+  type dots = String
+
+  # @private
+  def self.check: (Integer width) -> void
+
+  class Encoder
+    @width: Integer
+
+    def initialize: (width: Integer) -> void
+    def encode: (dots dots) -> bits
+    def finish: () -> bits
+  end
+
+  class Decoder
+    @width: Integer
+    @state: String
+    @finished: bool
+
+    attr_reader damaged: Integer
+
+    def initialize: (width: Integer) -> void
+    def decode: (bits bits) -> Array[dots]
+    def finished?: () -> bool
+  end
+end

@@ -1,0 +1,50 @@
+module FMSim
+  # Signed 16-bit little-endian samples of one channel.
+  type pcm = String
+
+  # @private
+  class Random
+    @state: Integer
+    @normal: Array[Integer]?
+
+    def initialize: (Integer seed) -> void
+    def next16: () -> Integer
+    def normal: () -> Integer
+  end
+
+  # @private
+  module Angle
+    SINE: Array[Integer]
+
+    def self.sine: (Integer angle) -> Integer
+    def self.of: (Integer x, Integer y) -> Integer
+    def self.arc: (Integer ratio) -> Integer
+  end
+
+  class Path
+    @random: Random
+    @rate: Integer
+    @offset: Integer
+    @cut: Integer
+    @around: Integer
+    @deviation: Integer
+    @limit: Integer
+    @pre_emphasis: bool
+    @de_emphasis: bool
+    @emphasis: Integer
+    @filter: Array[Integer]
+    @noise: Integer
+
+    def initialize: (sample_rate: Integer, ?seed: Integer, ?cn: Integer, ?offset: Integer, ?cut_ms: Integer,
+      ?around_ms: Integer, ?deviation: Integer, ?limit: Integer, ?pre_emphasis: bool, ?de_emphasis: bool) -> void
+    def pass: (pcm pcm) -> pcm
+
+    private
+
+    def shift: (Integer v, Integer before) -> Integer
+    def filter: (Integer rate) -> Array[Integer]
+    def noise: (Integer decibels) -> Integer
+    def sample: (pcm pcm, Integer i) -> Integer
+    def put: (pcm pcm, Integer i, Integer v) -> void
+  end
+end

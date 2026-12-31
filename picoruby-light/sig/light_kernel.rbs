@@ -1,0 +1,21 @@
+# The computation behind Light. A program uses Light::Writer and Light::Reader.
+# @private
+module LightKernel
+  # What a reader remembers between two reads, of a size that never changes.
+  type state = String
+
+  # For each reading the microseconds since the one before and its value, as signed 32-bit
+  # little-endian integers.
+  type readings = String
+
+  STATE_SIZE: Integer
+  LONGEST: Integer
+
+  def self.init: (Integer contrast, Integer memory) -> state
+  def self.reading: (Integer elapsed, Integer value) -> readings
+  def self.step: (state state, readings readings) -> String
+  def self.time_at: (Light::blinks blinks, Integer i) -> Integer
+
+  def self.get: (String s, Integer word) -> Integer
+  def self.put: (String s, Integer word, Integer v) -> void
+end

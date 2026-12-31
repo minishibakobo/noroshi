@@ -1,0 +1,46 @@
+module Light
+  # Times of light in microseconds, as signed 32-bit little-endian integers: on is positive and off
+  # negative.
+  type blinks = String
+
+  # What shows light: a GPIO, or any object with this method.
+  interface _LED
+    def write: (Integer value) -> Integer
+  end
+
+  # What sees light: an ADC, or any object with this method.
+  interface _ADC
+    def read_raw: () -> Integer
+  end
+
+  # What tells the time: Machine, or any object with this method.
+  interface _Clock
+    def uptime_us: () -> Integer
+  end
+
+  # @private
+  LONGEST: Integer
+
+  class Writer
+    @led: _LED
+    @clock: _Clock
+
+    def initialize: (_LED led, clock: _Clock) -> void
+    def write: (blinks blinks) -> void
+  end
+
+  class Reader
+    @adc: _ADC
+    @clock: _Clock
+    @interval: Integer
+    @last: Integer?
+    @state: LightKernel::state
+
+    def initialize: (_ADC adc, clock: _Clock, interval: Integer, ?contrast: Integer, ?memory: Integer) -> void
+    def read: (Integer count) -> blinks
+
+    private
+
+    def next_reading: () -> LightKernel::readings
+  end
+end

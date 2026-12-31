@@ -1,0 +1,49 @@
+module WAV
+  # Signed 16-bit little-endian samples of one channel.
+  type pcm = String
+
+  # What a Reader reads from: a File, or any object with this method.
+  interface _Source
+    def read: (Integer size) -> String?
+  end
+
+  # What a Writer writes to: a File, or any object with these methods.
+  interface _Sink
+    def write: (String data) -> Integer
+    def seek: (Integer position) -> Integer
+  end
+
+  class FormatError < StandardError
+  end
+
+  class Reader
+    @io: _Source
+    @left: Integer
+
+    attr_reader sample_rate: Integer
+
+    def initialize: (_Source io) -> void
+    def read: (Integer samples) -> pcm?
+
+    private
+
+    def read_format: (Integer size) -> void
+    def read_fully: (Integer size) -> String
+    def skip: (Integer size) -> void
+    def integer: (String bytes, Integer at, Integer size) -> Integer
+  end
+
+  class Writer
+    @io: _Sink
+    @size: Integer
+    @closed: bool
+
+    def initialize: (_Sink io, sample_rate: Integer) -> void
+    def write: (pcm pcm) -> Integer
+    def close: () -> void
+
+    private
+
+    def bytes: (Integer value, Integer size) -> String
+  end
+end

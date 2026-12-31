@@ -1,0 +1,564 @@
+# Changes that no test notices, for mutation.rb, as "file: line => changed line # reason". Most behave
+# the same; the others differ by less than anything here depends on.
+hdlc_kernel.rb: out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 / 5) => out = "\0" * ((head + tail) * 9 + (size + 2) * 8 + (size + 2) * 8 / 5) # the buffer is longer; what is returned is cut to size, or it is never full
+hdlc_kernel.rb: out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 / 5) => out = "\0" * ((head + tail) * 8 + (size + 3) * 8 + (size + 2) * 8 / 5) # the buffer is longer; what is returned is cut to size, or it is never full
+hdlc_kernel.rb: out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 / 5) => out = "\0" * ((head + tail) * 8 + (size + 2) * 9 + (size + 2) * 8 / 5) # the buffer is longer; what is returned is cut to size, or it is never full
+hdlc_kernel.rb: out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 / 5) => out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 * 5) # the buffer is longer; what is returned is cut to size, or it is never full
+hdlc_kernel.rb: out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 / 5) => out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 3) * 8 / 5) # the buffer is longer; what is returned is cut to size, or it is never full
+hdlc_kernel.rb: out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 8 / 5) => out = "\0" * ((head + tail) * 8 + (size + 2) * 8 + (size + 2) * 9 / 5) # the buffer is longer; what is returned is cut to size, or it is never full
+hdlc_kernel.rb: state = "\0" * (17 + max_size + 2) => state = "\0" * (18 + max_size + 2) # one byte more in the state, which nothing reads
+hdlc_kernel.rb: state = "\0" * (17 + max_size + 2) => state = "\0" * (17 + max_size + 3) # one byte more in the state, which nothing reads
+hdlc_kernel.rb: ones += 1 if ones < 7 => ones += 1 if ones <= 7 # 7 and 8 1s in a row are treated alike
+hdlc_kernel.rb: ones += 1 if ones < 7 => ones += 1 if ones < 8 # 7 and 8 1s in a row are treated alike
+hdlc_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => nil # no message has 2**24 bytes
+hdlc_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v << 24) & 255) # no message has 2**24 bytes
+hdlc_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v >> 25) & 255) # no message has 2**24 bytes
+hdlc_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v >> 24) & 256) # no message has 2**24 bytes
+wav.rb: raise FormatError, "not a RIFF WAVE file" if head.byteslice(0, 4) != "RIFF" || head.byteslice(8, 4) != "WAVE" => raise FormatError, "not a RIFF WAVE file" if head.byteslice(0, 4) != "RIFF" || head.byteslice(8, 5) != "WAVE" # the header read has 12 bytes
+wav.rb: size = @left if size > @left => size = @left if size >= @left # the same value
+wav.rb: @left = pcm.bytesize < size ? 0 : @left - size => @left = pcm.bytesize < size ? 1 : @left - size # one more read at the end of the file, which gives nothing
+wav.rb: while data.bytesize < size => while data.bytesize <= size # one more read of 0 bytes
+wav.rb: while size > 0 => while size >= 0 # one more read of 0 bytes
+wav.rb: part = read_fully(size < 256 ? size : 256) => part = read_fully(size <= 256 ? size : 256) # another size of the pieces that are skipped
+wav.rb: part = read_fully(size < 256 ? size : 256) => part = read_fully(size < 257 ? size : 256) # another size of the pieces that are skipped
+wav.rb: @closed = false => nil # nil is false too
+ook.rb: out.byteslice(size, out.bytesize - size) => out.byteslice(size, out.bytesize + size) # a length beyond the end is the end
+ook_kernel.rb: STATE_SIZE = 36 => STATE_SIZE = 37 # one byte more in the state, which nothing reads
+ook_kernel.rb: out = "\0" * (count * 4) => out = "\0" * (count * 5) # the buffer is longer; what is returned is cut to size, or it is never full
+ook_kernel.rb: while i < count => while i <= count # the byte after the last is nil, which is no light and gives no time
+ook_kernel.rb: put(st, 8, 0) => nil # no byte is held there, and one that is held is written after it
+ook_kernel.rb: on = time > 0 ? 1 : 0 => on = time >= 0 ? 1 : 0 # the time is not 0 here
+ook_kernel.rb: time = -time if time < 0 => time = -time if time <= 0 # -0 is 0
+ook_kernel.rb: time = -time if time < 0 => time = -time if time < 1 # -0 is 0
+ook_kernel.rb: left = 0 if count == max_run => left = 1 if count == max_run # no bit is read at this level any more
+ook_kernel.rb: put(st, 8, 0) => put(st, 8, 1) # no byte is held there, and one that is held is written after it
+morse.rb: raise ArgumentError, "no Morse code for #{text.byteslice(at, 4)[0]}" if at >= 0 => raise ArgumentError, "no Morse code for #{text.byteslice(at, 5)[0]}" if at >= 0 # the first character of more bytes is the same
+morse.rb: out.byteslice(size, out.bytesize - size) => out.byteslice(size, out.bytesize + size) # a length beyond the end is the end
+morse_kernel.rb: STATE_SIZE = 36 => STATE_SIZE = 37 # one byte more in the state, which nothing reads
+morse_kernel.rb: LONGEST = 1_000_000_000 => LONGEST = 1000000001 # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: 0, 0, 82, 0, 0, 0, 0, 94, 54, 109, 0, 42, 115, 97, 85, 50, => 1, 0, 82, 0, 0, 0, 0, 94, 54, 109, 0, 42, 115, 97, 85, 50, # a space is looked for before its code
+morse_kernel.rb: byte -= 32 if byte >= 97 && byte <= 122 => byte -= 32 if byte >= 97 && byte <= 123 # the character after z has no code as a capital either
+morse_kernel.rb: byte >= 32 && byte <= 90 ? CODES[byte - 32] : 0 => byte > 32 && byte <= 90 ? CODES[byte - 32] : 0 # the code of a space is 0 on both ways
+morse_kernel.rb: byte >= 32 && byte <= 90 ? CODES[byte - 32] : 0 => byte >= 33 && byte <= 90 ? CODES[byte - 32] : 0 # the code of a space is 0 on both ways
+morse_kernel.rb: i = 0 => i = 1 # a space is no code to look for
+morse_kernel.rb: while code > 1 && i < 59 => while code >= 1 && i < 59 # the code is never 1 here, and the one after the last is nil
+morse_kernel.rb: while code > 1 && i < 59 => while code > 1 && i <= 59 # the code is never 1 here, and the one after the last is nil
+morse_kernel.rb: while code > 1 && i < 59 => while code > 1 && i < 60 # the code is never 1 here, and the one after the last is nil
+morse_kernel.rb: out = "\0" * (size * 48) => out = "\0" * (size * 49) # the buffer is longer; what is returned is cut to size, or it is never full
+morse_kernel.rb: while i < size && text.getbyte(i) == 32 => while i <= size && text.getbyte(i) == 32 # the byte after the last is nil, which is no space
+morse_kernel.rb: bit = 64 => bit = 65 # 65 finds the first 1 of each code as 64 does
+morse_kernel.rb: put(st, 8, 0) => nil # no byte is held there, and one that is held is written after it
+morse_kernel.rb: on = time > 0 ? 1 : 0 => on = time >= 0 ? 1 : 0 # the time is not 0 here
+morse_kernel.rb: time = -time if time < 0 => time = -time if time <= 0 # -0 is 0
+morse_kernel.rb: time = -time if time < 0 => time = -time if time < 1 # -0 is 0
+morse_kernel.rb: if lasted >= dot * 5 || code == 0 || code > 63 => if lasted >= dot * 5 || code == 0 || code >= 63 # no character has the code of 6 dashes, of 5 dashes and a dot, or of 7 marks
+morse_kernel.rb: if lasted >= dot * 5 || code == 0 || code > 63 => if lasted >= dot * 5 || code == 0 || code > 64 # no character has the code of 6 dashes, of 5 dashes and a dot, or of 7 marks
+morse_kernel.rb: lasted = dot * 7 if lasted > dot * 7 => lasted = dot * 7 if lasted >= dot * 7 # everything from 5 dots on is treated alike
+morse_kernel.rb: lasted = dot * 7 if lasted > dot * 7 => lasted = dot * 7 if lasted > dot * 8 # everything from 5 dots on is treated alike
+morse_kernel.rb: lasted = dot * 7 if lasted > dot * 7 => lasted = dot * 8 if lasted > dot * 7 # everything from 5 dots on is treated alike
+morse_kernel.rb: put(st, 8, 0) => put(st, 8, 1) # no byte is held there, and one that is held is written after it
+morse_kernel.rb: return LONGEST if high > 59 => nil # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: return -LONGEST if high < -60 => nil # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: return LONGEST if high > 59 => return LONGEST if high >= 59 # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: return LONGEST if high > 59 => return LONGEST if high > 60 # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: return -LONGEST if high < -60 => return -LONGEST if high <= -60 # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: return -LONGEST if high < -60 => return -LONGEST if high < -59 # any time over 7 dots is as 7 dots; this keeps the sum in 32 bits
+morse_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v >> 25) & 255) # no time in the state or sent has 2**24 microseconds
+light.rb: at += time < 0 ? -time : time => at += time <= 0 ? -time : time # -0 is 0
+light.rb: at += time < 0 ? -time : time => at += time < 1 ? -time : time # -0 is 0
+light.rb: @last = nil => nil # a variable that was never set is nil
+light.rb: def initialize(adc, clock:, interval:, contrast: 100, memory: 1_000_000) => def initialize(adc, clock:, interval:, contrast: 100, memory: 1000001) # the 64th part is the same
+light.rb: out.byteslice(size, out.bytesize - size) => out.byteslice(size, out.bytesize + size) # a length beyond the end is the end
+light.rb: elapsed = LONGEST if elapsed > LONGEST => elapsed = LONGEST if elapsed >= LONGEST # the same value
+light_kernel.rb: STATE_SIZE = 28 => STATE_SIZE = 29 # one byte more in the state, which nothing reads
+light_kernel.rb: out = "\0" * (count * 8 + 4) => out = "\0" * (count * 8 - 4) # the buffer is longer; what is returned is cut to size, or it is never full
+light_kernel.rb: out = "\0" * (count * 8 + 4) => out = "\0" * (count * 9 + 4) # the buffer is longer; what is returned is cut to size, or it is never full
+light_kernel.rb: out = "\0" * (count * 8 + 4) => out = "\0" * (count * 8 + 5) # the buffer is longer; what is returned is cut to size, or it is never full
+light_kernel.rb: begun = 1 => begun = 2 # only 0 is looked for
+light_kernel.rb: high = value if value > high => high = value if value >= high # the same value
+light_kernel.rb: low = value if value < low => low = value if value <= low # the same value
+light_kernel.rb: age = 0 if near == 0 => age = 0 if near == 1 # the two are less than half a reading apart, which no contrast is
+light_kernel.rb: if span > 0 => if span >= 0 # no change comes 0 microseconds after the last one
+bit_sim.rb: out = "\0" * (bits.bytesize * 2) => out = "\0" * (bits.bytesize * 3) # the buffer is longer; what is returned is cut to size, or it is never full
+light_sim.rb: @normal = nil => nil # a variable that was never set is nil
+light_sim.rb: def initialize(step: 20, ppm: 0, stall: 0, stall_every: 100_000, seed: 1) => def initialize(step: 20, ppm: 0, stall: 0, stall_every: 100001, seed: 1) # the 512th part is the same
+light_sim.rb: if @stall > 0 && @time >= @stall_at => if @stall >= 0 && @time >= @stall_at # adds 0
+light_sim.rb: level = value == 0 ? 0 : 1 => level = value == 0 ? 0 : 2 # the level is compared with itself only
+light_sim.rb: @on = false => nil # nil is false too
+light_sim.rb: def initialize(blinks, clock:, seed: 1, full: 4095, dark: 200, light: 1000, rise: 0, fall: 0, => def initialize(blinks, clock:, seed: 1, full: 4095, dark: 200, light: 1000, rise: 1, fall: 0, # a microsecond of delay is over with the first step
+light_sim.rb: def initialize(blinks, clock:, seed: 1, full: 4095, dark: 200, light: 1000, rise: 0, fall: 0, => def initialize(blinks, clock:, seed: 1, full: 4095, dark: 200, light: 1000, rise: 0, fall: 1, # a microsecond of delay is over with the first step
+light_sim.rb: flicker: 0, flicker_hz: 100, lamp: 0, lamp_at: 0, noise: 0) => flicker: 0, flicker_hz: 100, lamp: 0, lamp_at: 1, noise: 0) # the clock moves before the first reading
+light_sim.rb: @seen = 0 => @seen = 1 # 1/256 of a reading, which is rounded off
+light_sim.rb: if @flicker > 0 => if @flicker >= 0 # adds 0
+light_sim.rb: v += @random.normal * @noise / 1024 if @noise > 0 => v += @random.normal * @noise / 1024 if @noise >= 0 # adds 0
+light_sim.rb: v = 0 if v < 0 => v = 0 if v <= 0 # the same value
+light_sim.rb: v = 0 if v < 0 => v = 0 if v < 1 # the same value
+light_sim.rb: v = @full if v > @full => v = @full if v >= @full # the same value
+light_sim.rb: part = @left > 0 && @left < time ? @left : time => part = @left > 0 && @left <= time ? @left : time # the same value
+light_sim.rb: @left -= part if @left > 0 => @left -= part if @left >= 0 # nothing is left to be seen, and less than nothing is treated alike
+light_sim.rb: high -= 256 if high > 127 => high -= 256 if high >= 127 # no time is beyond 1000 seconds
+light_sim.rb: high -= 256 if high > 127 => high -= 256 if high > 128 # no time is beyond 1000 seconds
+light_sim.rb: @left = time < 0 ? -time : time => @left = time <= 0 ? -time : time # -0 is 0
+light_sim.rb: @left = time < 0 ? -time : time => @left = time < 1 ? -time : time # -0 is 0
+light_sim.rb: constant = goal > @seen ? @rise : @fall => constant = goal >= @seen ? @rise : @fall # nothing changes at the goal
+light_sim.rb: if time >= constant * 10 => if time > constant * 10 # after 10 time constants less than a reading is left
+light_sim.rb: if time >= constant * 10 => if time >= constant * 11 # after 10 time constants less than a reading is left
+light_sim.rb: part = time < most ? time : most => part = time <= most ? time : most # the same value
+sound_sim.rb: @normal = nil => nil # a variable that was never set is nil
+sound_sim.rb: def initialize(sample_rate:, seed: 1, ppm: 0, gain: 100, clip: 32_767, lowpass: 0, echo: 0, echo_us: 50_000, => def initialize(sample_rate:, seed: 1, ppm: 0, gain: 100, clip: 32_767, lowpass: 0, echo: 0, echo_us: 50001, # less than a sample
+sound_sim.rb: @smooth = lowpass == 0 ? 1024 : x * 1024 / (1024 + x / 2 + x * x / 12_288) => @smooth = lowpass == 0 ? 1024 : x * 1024 / (1024 + x / 2 + x * x / 12289) # less than a thousandth of the filter
+sound_sim.rb: v = 32_767 if v > 32_767 => v = 32_767 if v >= 32_767 # the same value
+sound_sim.rb: v = -32_768 if v < -32_768 => v = -32_768 if v <= -32_768 # the same value
+sound_sim.rb: v = -32_768 if v < -32_768 => v = -32_768 if v < -32767 # the same value
+sound_sim.rb: out = "\0" * ((count + count / 9 + 2) * 2) => out = "\0" * ((count + count * 9 + 2) * 2) # the buffer is longer; what is returned is cut to size, or it is never full
+sound_sim.rb: out = "\0" * ((count + count / 9 + 2) * 2) => out = "\0" * ((count + count / 9 + 3) * 2) # the buffer is longer; what is returned is cut to size, or it is never full
+sound_sim.rb: out = "\0" * ((count + count / 9 + 2) * 2) => out = "\0" * ((count + count / 9 + 2) * 3) # the buffer is longer; what is returned is cut to size, or it is never full
+sound_sim.rb: part = 0 => part = 1 # a millionth of a sample, or the next sample whole in place of the next one alone
+sound_sim.rb: v += (sample(pcm, at + 1) - v) * (part / 1000) / 1000 if part > 0 && at + 1 < count => v += (sample(pcm, at + 1) - v) * (part / 1000) / 1000 if part >= 0 && at + 1 < count # adds 0
+sound_sim.rb: v += (sample(pcm, at + 1) - v) * (part / 1000) / 1000 if part > 0 && at + 1 < count => v += (sample(pcm, at + 1) - v) * (part / 1000) / 1000 if part > 1 && at + 1 < count # adds 0
+sound_sim.rb: v = @clip if v > @clip => v = @clip if v >= @clip # the same value
+sound_sim.rb: v = -@clip if v < -@clip => v = -@clip if v <= -@clip # the same value
+sound_sim.rb: if part >= 1_000_000 => if part > 1_000_000 # a millionth of a sample, or the next sample whole in place of the next one alone
+sound_sim.rb: if part >= 1_000_000 => if part >= 1000001 # a millionth of a sample, or the next sample whole in place of the next one alone
+sound_sim.rb: part += 1_000_000 => part += 1000001 # a millionth of a sample, or the next sample whole in place of the next one alone
+sound_sim.rb: from + @random.next16 * @gap_every / 32_768 * @per_ms => from + @random.next16 * @gap_every / 32769 * @per_ms # a silence begins less than a sample later
+fsk.rb: raise ArgumentError, "sample_rate must be 1..192000" if sample_rate < 1 || sample_rate > 192_000 => raise ArgumentError, "sample_rate must be 1..192000" if sample_rate <= 1 || sample_rate > 192_000 # no tone is below half of 1 or 2 Hz, so they raise too
+fsk.rb: raise ArgumentError, "sample_rate must be 1..192000" if sample_rate < 1 || sample_rate > 192_000 => raise ArgumentError, "sample_rate must be 1..192000" if sample_rate < 2 || sample_rate > 192_000 # no tone is below half of 1 or 2 Hz, so they raise too
+fsk.rb: out.byteslice(size, out.bytesize - size) => out.byteslice(size, out.bytesize + size) # a length beyond the end is the end
+fsk_kernel.rb: 0, 3212, 6393, 9512, 12539, 15446, 18204, 20787, 23170, 25329, 27245, 28898, 30273, 31356, 32137, 32609, => 1, 3212, 6393, 9512, 12539, 15446, 18204, 20787, 23170, 25329, 27245, 28898, 30273, 31356, 32137, 32609, # 1 at the largest amplitude is rounded to 0
+fsk_kernel.rb: 0, -3212, -6393, -9512, -12539, -15446, -18204, -20787, -23170, -25329, -27245, -28898, -30273, -31356, -32137, -32609, => 1, -3212, -6393, -9512, -12539, -15446, -18204, -20787, -23170, -25329, -27245, -28898, -30273, -31356, -32137, -32609, # 1 at the largest amplitude is rounded to 0
+fsk_kernel.rb: phase = 0 => phase = 1 # the phase at the start differs by less than a point of the table
+fsk_kernel.rb: clock = 0 => clock = 1 # the phase at the start differs by less than a point of the table
+fsk_kernel.rb: ring = Array.new(40, 0) => ring = Array.new(41, 0) # each value is replaced before it is read
+fsk_kernel.rb: ring = Array.new(40, 0) => ring = Array.new(40, 1) # each value is replaced before it is read
+fsk_kernel.rb: sums = [0, 0, 0, 0, 0] => sums = [1, 0, 0, 0, 0] # 1 in sums of thousands decides nothing but a tie
+fsk_kernel.rb: sums = [0, 0, 0, 0, 0] => sums = [0, 1, 0, 0, 0] # 1 in sums of thousands decides nothing but a tie
+fsk_kernel.rb: sums = [0, 0, 0, 0, 0] => sums = [0, 0, 1, 0, 0] # 1 in sums of thousands decides nothing but a tie
+fsk_kernel.rb: sums = [0, 0, 0, 0, 0] => sums = [0, 0, 0, 1, 0] # 1 in sums of thousands decides nothing but a tie
+fsk_kernel.rb: sums = [0, 0, 0, 0, 0] => sums = [0, 0, 0, 0, 1] # 1 in sums of thousands decides nothing but a tie
+fsk_kernel.rb: loud += x < 0 ? -x : x => loud += x <= 0 ? -x : x # -0 is 0, and equal values can change places
+fsk_kernel.rb: loud += x < 0 ? -x : x => loud += x < 1 ? -x : x # -0 is 0, and equal values can change places
+fsk_kernel.rb: strong = m > s ? m : s => strong = m >= s ? m : s # a tie of the two tones means nothing
+fsk_kernel.rb: if total > 64 && (strong >> 4) * 100 > (total >> 4) * squelch => if total >= 64 && (strong >> 4) * 100 > (total >> 4) * squelch # the squelch is a line in noise; one step beside it means nothing
+fsk_kernel.rb: if total > 64 && (strong >> 4) * 100 > (total >> 4) * squelch => if total > 65 && (strong >> 4) * 100 > (total >> 4) * squelch # the squelch is a line in noise; one step beside it means nothing
+fsk_kernel.rb: if total > 64 && (strong >> 4) * 100 > (total >> 4) * squelch => if total > 64 && (strong >> 4) * 100 >= (total >> 4) * squelch # the squelch is a line in noise; one step beside it means nothing
+fsk_kernel.rb: if total > 64 && (strong >> 4) * 100 > (total >> 4) * squelch => if total > 64 && (strong >> 4) * 101 > (total >> 4) * squelch # the squelch is a line in noise; one step beside it means nothing
+fsk_kernel.rb: last = m > s ? 1 : 0 => last = m >= s ? 1 : 0 # a tie of the two tones means nothing
+fsk_kernel.rb: time = 0 => time = 1 # 1/256 of a bit
+fsk_kernel.rb: bit = m > s ? 1 : 0 => bit = m >= s ? 1 : 0 # a tie of the two tones means nothing
+fsk_kernel.rb: a = -a if a < 0 => a = -a if a <= 0 # -0 is 0, and equal values can change places
+fsk_kernel.rb: a = -a if a < 0 => a = -a if a < 1 # -0 is 0, and equal values can change places
+fsk_kernel.rb: b = -b if b < 0 => b = -b if b <= 0 # -0 is 0, and equal values can change places
+fsk_kernel.rb: b = -b if b < 0 => b = -b if b < 1 # -0 is 0, and equal values can change places
+fsk_kernel.rb: if a < b => if a <= b # -0 is 0, and equal values can change places
+fsk_kernel.rb: a > 2 * b + b / 2 ? a + (b >> 3) : ((a * 7) >> 3) + (b >> 1) => a >= 2 * b + b / 2 ? a + (b >> 3) : ((a * 7) >> 3) + (b >> 1) # the two ways are within 3% where they meet
+fsk_kernel.rb: high -= 256 if high > 127 => high -= 256 if high >= 127 # no value in the state is beyond 2**30
+fsk_kernel.rb: high -= 256 if high > 127 => high -= 256 if high > 128 # no value in the state is beyond 2**30
+nrzi.rb: @level = levels.byteslice(levels.bytesize - 1, 1) if levels.bytesize > 0 => @level = levels.byteslice(levels.bytesize - 1, 2) if levels.bytesize > 0 # there is only one byte left
+nrzi_kernel.rb: while i < size => while i <= size # what is after the end is nil, which is no character and no level
+ax25.rb: Frame.new(addresses[1], addresses[0], addresses[2, 8], AX25Kernel.info(bytes)) => Frame.new(addresses[1], addresses[0], addresses[2, 9], AX25Kernel.info(bytes)) # no frame has more than 10 addresses
+ax25_kernel.rb: while i < size => while i <= size # what is after the end is nil, which is no character and no level
+ax25_kernel.rb: if i < size && addresses.getbyte(i) == 45 => if i <= size && addresses.getbyte(i) == 45 # what is after the end is nil, which is no character and no level
+ax25_kernel.rb: address.setbyte(6, (count == 0 ? 0xE0 : 0x60) | (ssid << 1) | (i > size ? 1 : 0)) => address.setbyte(6, (count == 0 ? 0xE0 : 0x60) | (ssid << 1) | (i >= size ? 1 : 0)) # no space is at the end, so i is never the size here
+ax25_kernel.rb: count += 1 => count += 2 # only the first address is told from the others
+ax25_kernel.rb: return "" if count == 0 => nil # the count is never 1, and no address gives no text either
+ax25_kernel.rb: return "" if count == 0 => return "" if count == 1 # the count is never 1, and no address gives no text either
+ax25_kernel.rb: text << " " if i < count => text << " " if i <= count # a space at the end separates nothing
+ax25_kernel.rb: frame.byteslice(at, frame.bytesize - at) => frame.byteslice(at, frame.bytesize + at) # a length beyond the end is the end
+ax25_kernel.rb: 0 => 1 # the byte after one address is a character here, and no control byte
+fm_sim.rb: @normal = nil => nil # a variable that was never set is nil
+fm_sim.rb: return -sine(angle - 32_768) if angle >= 32_768 => return -sine(angle - 32_768) if angle > 32_768 # a quarter and a half turn are the same from both sides
+fm_sim.rb: return -sine(angle - 32_768) if angle >= 32_768 => return -sine(angle - 32_768) if angle >= 32769 # a quarter and a half turn are the same from both sides
+fm_sim.rb: return -sine(angle - 32_768) if angle >= 32_768 => return -sine(angle + 32_768) if angle >= 32_768 # a quarter and a half turn are the same from both sides
+fm_sim.rb: angle = 32_768 - angle if angle > 16_384 => angle = 32_768 - angle if angle >= 16_384 # a quarter and a half turn are the same from both sides
+fm_sim.rb: angle = 32_768 - angle if angle > 16_384 => angle = 32_768 - angle if angle > 16385 # a quarter and a half turn are the same from both sides
+fm_sim.rb: wide = x < 0 ? -x : x => wide = x <= 0 ? -x : x # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: wide = x < 0 ? -x : x => wide = x < 1 ? -x : x # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: high = y < 0 ? -y : y => high = y <= 0 ? -y : y # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: high = y < 0 ? -y : y => high = y < 1 ? -y : y # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: if wide >= high => if wide > high # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: angle = 32_768 - angle if x < 0 => angle = 32_768 - angle if x <= 0 # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: angle = 32_768 - angle if x < 0 => angle = 32_768 - angle if x < 1 # -0 is 0, and a right angle or a half of it is the same from both sides
+fm_sim.rb: def initialize(sample_rate:, seed: 1, cn: 40, offset: 0, cut_ms: 0, around_ms: 100, deviation: 3000, limit: 5000, => def initialize(sample_rate:, seed: 1, cn: 40, offset: 0, cut_ms: 0, around_ms: 100, deviation: 3000, limit: 5001, # 1 Hz more before it is cut off
+fm_sim.rb: east = Array.new(taps * 2, 0) => east = Array.new(taps * 3, 0) # more samples than are used
+fm_sim.rb: north = Array.new(taps * 2, 0) => north = Array.new(taps * 3, 0) # more samples than are used
+fm_sim.rb: at = 0 => at = 1 # a start that differs by less than the noise of one sample
+fm_sim.rb: last_x = 0 => last_x = 1 # a start that differs by less than the noise of one sample
+fm_sim.rb: last_y = 0 => last_y = 1 # a start that differs by less than the noise of one sample
+fm_sim.rb: steady = 0 => steady = 1 # a start that differs by less than the noise of one sample
+fm_sim.rb: soft = 0 => soft = 1 # a start that differs by less than the noise of one sample
+fm_sim.rb: low = 0 => low = 1 # a start that differs by less than the noise of one sample
+fm_sim.rb: east[at] = east[at + taps] = x + (@random.normal * @noise >> 10) => east[at] = east[at - taps] = x + (@random.normal * @noise >> 10) # an index below 0 counts from the end, which is the same place
+fm_sim.rb: north[at] = north[at + taps] = y + (@random.normal * @noise >> 10) => north[at] = north[at - taps] = y + (@random.normal * @noise >> 10) # an index below 0 counts from the end, which is the same place
+fm_sim.rb: n = 0 => n = 1 # the first weight of the filter is 0
+fm_sim.rb: low += ((v * 16 - steady) - low) * 10 / (10 + @rate / 1885) => low += ((v * 16 - steady) - low) * 10 / (10 + @rate / 1886) # the quotient is the same
+fm_sim.rb: hz = @limit if hz > @limit => hz = @limit if hz >= @limit # the same value
+fm_sim.rb: hz = -@limit if hz < -@limit => hz = -@limit if hz <= -@limit # the same value
+fm_sim.rb: (half * 2 + 1).times do |i| => (half * 2 + 2).times do |i| # one weight more, which is 0
+fm_sim.rb: window = 16_384 + Angle.sine(16_384 + n * 32_768 / (half + 1)) => window = 16385 + Angle.sine(16_384 + n * 32_768 / (half + 1)) # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: window = 16_384 + Angle.sine(16_384 + n * 32_768 / (half + 1)) => window = 16_384 + Angle.sine(16_384 - n * 32_768 / (half + 1)) # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: window = 16_384 + Angle.sine(16_384 + n * 32_768 / (half + 1)) => window = 16_384 + Angle.sine(16385 + n * 32_768 / (half + 1)) # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: window = 16_384 + Angle.sine(16_384 + n * 32_768 / (half + 1)) => window = 16_384 + Angle.sine(16_384 + n * 32769 / (half + 1)) # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: wave = n == 0 ? 37_699 * 16_384 / rate : Angle.sine(n * 6000 * 1024 / rate * 64) / n => wave = n == 0 ? 37700 * 16_384 / rate : Angle.sine(n * 6000 * 1024 / rate * 64) / n # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: wave = n == 0 ? 37_699 * 16_384 / rate : Angle.sine(n * 6000 * 1024 / rate * 64) / n => wave = n == 0 ? 37_699 * 16385 / rate : Angle.sine(n * 6000 * 1024 / rate * 64) / n # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: window * wave / 32_768 => window * wave * 32_768 # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: window * wave / 32_768 => window * wave / 32769 # the weights are made to sum up to 1024 afterwards, and differ by less than 1
+fm_sim.rb: sum = 0 => sum = 1 # less than a thousandth of the noise
+fm_sim.rb: squares = 0 => squares = 1 # less than a thousandth of the noise
+fm_sim.rb: root = 1 => root = 2 # less than a thousandth of the noise
+fm_sim.rb: root += 1 while root * root < squares => root += 1 while root * root <= squares # less than a thousandth of the noise
+fm_sim.rb: root += 1 while root * root < squares => root += 2 while root * root < squares # less than a thousandth of the noise
+fm_sim.rb: level = 2048 * 724 / root => level = 2049 * 724 / root # less than a thousandth of the noise
+fm_sim.rb: v > 32_767 ? v - 65_536 : v => v >= 32_767 ? v - 65_536 : v # one value of 65536 that no test has to send
+fm_sim.rb: v > 32_767 ? v - 65_536 : v => v > 32768 ? v - 65_536 : v # one value of 65536 that no test has to send
+fm_sim.rb: v = 32_767 if v > 32_767 => v = 32_767 if v >= 32_767 # the same value
+fm_sim.rb: v = 32_767 if v > 32_767 => v = 32_767 if v > 32768 # the same value
+fm_sim.rb: v = -32_768 if v < -32_768 => v = -32_768 if v <= -32_768 # the same value
+fm_sim.rb: v = -32_768 if v < -32_768 => v = -32_768 if v < -32767 # the same value
+ish.rb: out.byteslice(size, out.bytesize - size) => out.byteslice(size, out.bytesize + size) # a length beyond the end is the end
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => nil # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => return -1 if c < 33 || c > 126 || c == 35 || c == 46 && c == 96 # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => return -1 if c < 33 || c > 126 || c == 35 && c == 46 || c == 96 # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => return -1 if c < 33 || c > 126 && c == 35 || c == 46 || c == 96 # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => return -1 if c < 33 && c > 126 || c == 35 || c == 46 || c == 96 # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => return -1 if c < 33 || c > 127 || c == 35 || c == 46 || c == 96 # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: return -1 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 => return 0 if c < 33 || c > 126 || c == 35 || c == 46 || c == 96 # such a character reads as the one it stands beside, or the check value of the line is wrong
+ish_kernel.rb: v -= 1 if c > 35 => v -= 1 if c >= 35 # these characters have no value
+ish_kernel.rb: v -= 1 if c > 46 => v -= 1 if c >= 46 # these characters have no value
+ish_kernel.rb: v -= 1 if c > 96 => v -= 1 if c >= 96 # these characters have no value
+ish_kernel.rb: elsif bits >= 13 || i == 63 => elsif bits > 13 || i == 63 # the same bits are taken one byte later
+ish_kernel.rb: elsif bits >= 13 || i == 63 => elsif bits >= 14 || i == 63 # the same bits are taken one byte later
+ish_kernel.rb: while bits >= 8 => while bits > 8 # the same bits are taken one byte later
+ish_kernel.rb: while bits >= 8 => while bits >= 9 # the same bits are taken one byte later
+ish_kernel.rb: line = "\0" * 63 => line = "\0" * 64 # a byte more that is cut off or not read
+ish_kernel.rb: dot = length - 1 => dot = length + 1 # what is after the end is nil, which is no dot
+ish_kernel.rb: row = 0 => row = 1 # the byte passed over is right already
+ish_kernel.rb: out << take_line(st, length) if length > 0 => out << take_line(st, length) if length >= 0 # an empty line and one of a character are no line of a file
+ish_kernel.rb: out << take_line(st, length) if length > 0 => out << take_line(st, length) if length > 1 # an empty line and one of a character are no line of a file
+ish_kernel.rb: out << end_block(st) if get(st, 16) > 0 => out << end_block(st) if get(st, 16) >= 0 # a block without lines cannot be made up for, and that ends the file as well
+ish_kernel.rb: out << end_block(st) if get(st, 16) > 0 => out << end_block(st) if get(st, 16) > 1 # a block without lines cannot be made up for, and that ends the file as well
+ish_kernel.rb: return "" if phase > 1 => nil # another check stops it, or the line is one that has come already
+ish_kernel.rb: return out if get(st, 0) != 1 => nil # another check stops it, or the line is one that has come already
+ish_kernel.rb: length -= 1 while length > 0 && (st.getbyte(LINE + length - 1) == 32 || st.getbyte(LINE + length - 1) == 9) => length -= 1 while length >= 0 && (st.getbyte(LINE + length - 1) == 32 || st.getbyte(LINE + length - 1) == 9) # the byte before the line is no blank, and one character is no line
+ish_kernel.rb: length -= 1 while length > 0 && (st.getbyte(LINE + length - 1) == 32 || st.getbyte(LINE + length - 1) == 9) => length -= 1 while length > 1 && (st.getbyte(LINE + length - 1) == 32 || st.getbyte(LINE + length - 1) == 9) # the byte before the line is no blank, and one character is no line
+ish_kernel.rb: return "" if phase > 1 => return "" if phase > 2 # another check stops it, or the line is one that has come already
+ish_kernel.rb: c = 0 => c = 1 # the byte passed over is right already
+ish_kernel.rb: return nil if length < 5 || st.byteslice(LINE, 4) != "<<< " => return nil if length <= 5 || st.byteslice(LINE, 4) != "<<< " # a comment has 5 characters or more, and a name of one is the short one too
+ish_kernel.rb: return nil if length < 5 || st.byteslice(LINE, 4) != "<<< " => return nil if length < 6 || st.byteslice(LINE, 4) != "<<< " # a comment has 5 characters or more, and a name of one is the short one too
+ish_kernel.rb: while i < ends => while i <= ends # a step more, on a byte that is set again or not read
+ish_kernel.rb: i = 0 => i = 1 # the byte passed over is right already
+ish_kernel.rb: i = i < 8 ? 7 : 10 => i = i < 8 ? 7 : 11 # both are after the last character
+ish_kernel.rb: i += 1 while i < 8 && i < long.bytesize && i < short.bytesize && long.getbyte(i) == short.getbyte(i) => i += 1 while i < 8 && i <= long.bytesize && i < short.bytesize && long.getbyte(i) == short.getbyte(i) # what is after the end is nil, and a name shorter than 8 characters is never cut
+ish_kernel.rb: i += 1 while i < 8 && i < long.bytesize && i < short.bytesize && long.getbyte(i) == short.getbyte(i) => i += 1 while i < 8 && i < long.bytesize && i <= short.bytesize && long.getbyte(i) == short.getbyte(i) # what is after the end is nil, and a name shorter than 8 characters is never cut
+ish_kernel.rb: i < long.bytesize && (i == 8 || i == short.bytesize || short.getbyte(i) == 46) => i < long.bytesize && (i == 9 || i == short.bytesize || short.getbyte(i) == 46) # what is after the end is nil, and a name shorter than 8 characters is never cut
+ish_kernel.rb: i < long.bytesize && (i == 8 || i == short.bytesize || short.getbyte(i) == 46) => i < long.bytesize && (i == 8 || i == short.bytesize || short.getbyte(i) == 47) # what is after the end is nil, and a name shorter than 8 characters is never cut
+ish_kernel.rb: row = 1 => row = 2 # the byte passed over is right already
+ish_kernel.rb: put(st, 16, 0) => put(st, 16, 1) # a block without lines cannot be made up for, and that ends the file as well
+ish_kernel.rb: row -= 1 while row > 0 && st.getbyte(COME + row) == 1 => row -= 1 while row >= 0 && st.getbyte(COME + row) == 1 # the line 0 never comes
+ish_kernel.rb: a = 0 => nil # makes up for a line that is there, or for sums that nobody needs
+ish_kernel.rb: return true if lost == 0 => nil # makes up for a line that is there, or for sums that nobody needs
+ish_kernel.rb: a = 0 => a = 1 # makes up for a line that is there, or for sums that nobody needs
+zmodem.rb: @asked = "" => nil # a variable that was never set is nil, which is false too
+zmodem.rb: @heard_at = nil => nil # a variable that was never set is nil, which is false too
+zmodem.rb: @ending = nil => nil # a variable that was never set is nil, which is false too
+zmodem.rb: def initialize(timeout: 10_000, tries: 10) => def initialize(timeout: 10001, tries: 10) # both kinds of sides pass their own values
+zmodem.rb: def initialize(timeout: 10_000, tries: 10) => def initialize(timeout: 10_000, tries: 11) # both kinds of sides pass their own values
+zmodem.rb: return if @ending => nil # the loop over what came stops at the end as well
+zmodem.rb: if bytes.bytesize > 0 => if bytes.bytesize >= 0 # nothing is read from nothing
+zmodem.rb: high = 64 if high > 64 => nil # any position from 2**30 on is beyond the size; this keeps the number in 32 bits
+zmodem.rb: high = 64 if high > 64 => high = 64 if high >= 64 # any position from 2**30 on is beyond the size; this keeps the number in 32 bits
+zmodem.rb: high = 64 if high > 64 => high = 64 if high > 65 # any position from 2**30 on is beyond the size; this keeps the number in 32 bits
+zmodem.rb: high = 64 if high > 64 => high = 65 if high > 64 # any position from 2**30 on is beyond the size; this keeps the number in 32 bits
+zmodem.rb: @wanted = nil => nil # a variable that was never set is nil, which is false too
+zmodem.rb: @wide = false => nil # set again from what the receiver says before it is read
+zmodem.rb: @all = false => nil # set again from what the receiver says before it is read
+zmodem.rb: @window = 0 => nil # set again from what the receiver says before it is read
+zmodem.rb: @unanswered = 0 => nil # set again from what the receiver says before it is read
+zmodem.rb: @wide = false => @wide = true # set again from what the receiver says before it is read
+zmodem.rb: @all = false => @all = true # set again from what the receiver says before it is read
+zmodem.rb: @window = 0 => @window = 1 # set again from what the receiver says before it is read
+zmodem.rb: @unanswered = 0 => @unanswered = 1 # set again from what the receiver says before it is read
+zmodem.rb: elsif @window > 0 && @unanswered + 1024 > @window => elsif @window >= 0 && @unanswered + 1024 > @window # no receiver has a buffer of 1 byte, and with 0 the file is sent before
+zmodem.rb: elsif @window > 0 && @unanswered + 1024 > @window => elsif @window > 1 && @unanswered + 1024 > @window # no receiver has a buffer of 1 byte, and with 0 the file is sent before
+zmodem.rb: @name = nil => nil # a variable that was never set is nil, which is false too
+zmodem.rb: @size = nil => nil # the same value
+zmodem.rb: @expected = nil => nil # the pieces that follow such a header are not read, or the header set it
+zmodem.rb: @lost = false => nil # set by accept before it is read
+zmodem.rb: @lost = false => @lost = true # set by accept before it is read
+zmodem.rb: while ends < bytes.bytesize && bytes.getbyte(ends) != 0 => while ends <= bytes.bytesize && bytes.getbyte(ends) != 0 # a piece without a 0 has no size either, and what is after the end is nil
+zmodem.rb: @size = size < 1 << 30 ? size : 1 << 30 => @size = size <= 1 << 30 ? size : 1 << 30 # the same value
+zmodem_kernel.rb: STATE_SIZE = 8221 => STATE_SIZE = 8222 # one byte more in the state, which nothing reads
+zmodem_kernel.rb: out = "\0" * (size * 2) => out = "\0" * (size * 3) # the buffer is cut to size
+zmodem_kernel.rb: phase = 0 => phase = 1 # a ZDLE cannot follow there without a * before it that counts by itself
+zmodem_kernel.rb: escaped = false => escaped = true # a header sets it again
+zmodem_kernel.rb: s.setbyte(i + 2, (v >> 16) & 255) => nil # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => nil # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 2, (v >> 16) & 255) => s.setbyte(i + 3, (v >> 16) & 255) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) - (s.getbyte(i + 3) << 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) - (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) >> 16) + (s.getbyte(i + 3) << 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i - 2) << 16) + (s.getbyte(i + 3) << 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 3) << 16) + (s.getbyte(i + 3) << 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 17) + (s.getbyte(i + 3) << 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) >> 24) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 24) => s.getbyte(i) + (s.getbyte(i + 1) << 8) + (s.getbyte(i + 2) << 16) + (s.getbyte(i + 3) << 25) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 2, (v >> 16) & 255) => s.setbyte(i + 2, (v << 16) & 255) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 2, (v >> 16) & 255) => s.setbyte(i + 2, (v >> 17) & 255) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 2, (v >> 16) & 255) => s.setbyte(i + 2, (v >> 16) & 256) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v << 24) & 255) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v >> 25) & 255) # no number in the state has more than 2 bytes
+zmodem_kernel.rb: s.setbyte(i + 3, (v >> 24) & 255) => s.setbyte(i + 3, (v >> 24) & 256) # no number in the state has more than 2 bytes
+convolutional_code.rb: out.byteslice(size, out.bytesize - size) => out.byteslice(size, out.bytesize + size) # a length beyond the end is the end
+convolutional_code_kernel.rb: STATE_SIZE = 840 => STATE_SIZE = 841 # one byte more in the state, which nothing reads
+convolutional_code_kernel.rb: WRONG = 8 => WRONG = 9 # moves the numbers by a byte that is free
+convolutional_code_kernel.rb: register = 0 => register = 1 # the bit falls out before it is sent
+convolutional_code_kernel.rb: sends = Array.new(states * 2, 0) => sends = Array.new(states / 2, 0) # every value is set before it is read
+convolutional_code_kernel.rb: sends = Array.new(states * 2, 0) => sends = Array.new(states * 3, 0) # every value is set before it is read
+convolutional_code_kernel.rb: sends = Array.new(states * 2, 0) => sends = Array.new(states * 2, 1) # every value is set before it is read
+convolutional_code_kernel.rb: i = 0 => i = 1 # the register of all 0s sends 0s, as the Array does
+convolutional_code_kernel.rb: while i < states * 2 => while i <= states * 2 # a step more, on values that nothing reads
+convolutional_code_kernel.rb: while i < states * 2 => while i < states * 3 # a step more, on values that nothing reads
+convolutional_code_kernel.rb: wrong = Array.new(states, 0) => wrong = Array.new(states, 1) # every value is set before it is read
+convolutional_code_kernel.rb: while i < states => while i <= states # a step more, on values that nothing reads
+convolutional_code_kernel.rb: half = 1 => half = 2 # only 0 is looked for
+convolutional_code_kernel.rb: now = Array.new(states, 0) => now = Array.new(states, 1) # every value is set before it is read
+convolutional_code_kernel.rb: best = 255 => best = 256 # no number of wrong bits is as high, or it is the same value
+convolutional_code_kernel.rb: a = differ(sends[i * 2], came) + wrong[(i * 2) & (states - 1)] => a = differ(sends[i * 2], came) + wrong[(i * 2) & (states - 2)] # the number is even
+convolutional_code_kernel.rb: best = a if a < best => best = a if a <= best # no number of wrong bits is as high, or it is the same value
+convolutional_code_kernel.rb: while i < 4 => while i <= 4 # a step more, on values that nothing reads
+convolutional_code_kernel.rb: while i < 4 => while i < 5 # a step more, on values that nothing reads
+reed_solomon_kernel.rb: out = Array.new(766, 0) => out = Array.new(767, 0) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: out = Array.new(766, 0) => out = Array.new(766, 1) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: while i < 255 => while i <= 255 # the logarithm of 1 becomes 255, which is the same power as 0
+reed_solomon_kernel.rb: while i < 255 => while i < 256 # the logarithm of 1 becomes 255, which is the same power as 0
+reed_solomon_kernel.rb: x ^= polynomial if x > 255 => x ^= polynomial if x >= 255 # x is even here
+reed_solomon_kernel.rb: roots = Array.new(check + 1, 0) => roots = Array.new(check + 2, 0) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: rest = Array.new(check, 0) => rest = Array.new(check, 1) # every value is set before it is read
+reed_solomon_kernel.rb: while i < check => while i <= check # a step more or less at the end, on a coefficient that is 0 or not read
+reed_solomon_kernel.rb: while i > 0 => while i >= 0 # a step more or less at the end, on a coefficient that is 0 or not read
+reed_solomon_kernel.rb: while i <= check => nil # the first correction is overwritten by those that follow it
+reed_solomon_kernel.rb: return false if degree * 2 - known > check => nil # what is wrong after too many errors is found by the last look at the word
+reed_solomon_kernel.rb: sums = Array.new(check, 0) => sums = Array.new(check, 1) # every value is set before it is read
+reed_solomon_kernel.rb: places = Array.new(check + 1, 0) => places = Array.new(check + 2, 0) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: places[0] = 1 => places[0] = 2 # a polynomial times 2 has the same roots, and the values are divided by it again
+reed_solomon_kernel.rb: while part < parts => while part <= parts # a step more or less at the end, on a coefficient that is 0 or not read
+reed_solomon_kernel.rb: before = Array.new(check + 1, 0) => before = Array.new(check - 1, 0) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: before = Array.new(check + 1, 0) => before = Array.new(check + 2, 0) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: before = Array.new(check + 1, 0) => before = Array.new(check + 1, 1) # places that are written before they are read, or are not read
+reed_solomon_kernel.rb: while i <= check => while i < check # a step more or less at the end, on a coefficient that is 0 or not read
+reed_solomon_kernel.rb: longer = degree * 2 <= round + known => longer = degree / 2 <= round + known # what is wrong after too many errors is found by the last look at the word
+reed_solomon_kernel.rb: return false if degree * 2 - known > check => return false if degree / 2 - known > check # what is wrong after too many errors is found by the last look at the word
+reed_solomon_kernel.rb: return false if degree * 2 - known > check => return true if degree * 2 - known > check # what is wrong after too many errors is found by the last look at the word
+reed_solomon_kernel.rb: inverse = (255 - (parts - 1 - part)) % 255 => inverse = (255 - (parts - 1 - part)) % 256 # the 255th power is the 0th
+reed_solomon_kernel.rb: slope ^= term if i & 1 == 1 => slope ^= term if !(i & 1 == 1) # at a root the even and the odd terms have the same sum
+reed_solomon_kernel.rb: slope ^= term if i & 1 == 1 => slope ^= term if i & 1 != 1 # at a root the even and the odd terms have the same sum
+reed_solomon_kernel.rb: return false if slope == 0 => return true if slope == 0 # what is wrong after too many errors is found by the last look at the word
+reed_solomon_kernel.rb: found == degree && values_at_roots(out, column, size, parts, check, first_root, t, sums) => found == degree || values_at_roots(out, column, size, parts, check, first_root, t, sums) # what is wrong after too many errors is found by the last look at the word
+fragment.rb: @message = -1 => nil # the first piece begins a message anyway, as there are no pieces yet
+fragment.rb: @message = -1 => @message = 0 # the first piece begins a message anyway, as there are no pieces yet
+fragment.rb: @pieces[number] = piece.byteslice(3, piece.bytesize - 3) => @pieces[number] = piece.byteslice(3, piece.bytesize + 3) # a length beyond the end is the end
+fragment.rb: size = 0 => size = 1 # a piece has a byte or more
+fragment.rb: @pieces.each { |piece| size = piece.bytesize if piece && piece.bytesize > size } => @pieces.each { |piece| size = piece.bytesize if piece && piece.bytesize >= size } # the same value
+
+t4_kernel.rb: ROW = 20 => ROW = 21 # a byte more between the integers and the row, which nothing reads
+t4_kernel.rb: row = "\0" * (width * 13 / 2 + 64) => row = "\0" * (width * 13 * 2 + 64) # room that is not used
+t4_kernel.rb: row = "\0" * (width * 13 / 2 + 64) => row = "\0" * (width * 14 / 2 + 64) # room that is not used
+t4_kernel.rb: row = "\0" * (width * 13 / 2 + 64) => row = "\0" * (width * 13 / 2 + 65) # room that is not used
+t4_kernel.rb: top = 1 => top = 2 # a code has 2 bits or more after its 1
+t4_kernel.rb: top <<= 1 while top << 1 <= code => top <<= 1 while top << 1 < code # a code has 2 bits or more after its 1
+t4_kernel.rb: state = "\0" * (ROW + 2 * width) => state = "\0" * (ROW + 3 * width) # bytes after the last row, which nothing reads
+t4_kernel.rb: begun = 1 => begun = 2 # any value but 0 is the same
+t4_kernel.rb: empty += 1 if empty < 3 => empty += 1 if empty <= 3 # only 2 is told, and a higher one is kept as well
+t4_kernel.rb: empty += 1 if empty < 3 => empty += 1 if empty < 4 # only 2 is told, and a higher one is kept as well
+t4_kernel.rb: more = 0 => more = 1 # the first code of a row sets it
+t4_kernel.rb: seen = 1 => seen = 2 # any value but 0 is the same
+t4_kernel.rb: elsif zeros < 11 => elsif zeros <= 11 # 11 or more are the same
+t4_kernel.rb: elsif zeros < 11 => elsif zeros < 12 # 11 or more are the same
+t4_kernel.rb: next if begun == 0 || wrong == 1 => next if begun == 0 && wrong == 1 # it only saves work: no row is given out before the first mark, and a wrong one stays wrong
+t4_kernel.rb: next if begun == 0 || wrong == 1 => next if begun == 0 || wrong == 2 # it only saves work: no row is given out before the first mark, and a wrong one stays wrong
+t4_kernel.rb: wrong = 1 if bit == 1 => wrong = 2 if bit == 1 # any value but 0 is the same
+t4_kernel.rb: code = (code << 1) | bit if code < 1 << 13 => code = (code << 1) | bit if code <= 1 << 13 # a code longer than 13 bits is none anyway
+t4_kernel.rb: code = (code << 1) | bit if code < 1 << 13 => code = (code << 1) | bit if code < 2 << 13 # a code longer than 13 bits is none anyway
+t4_kernel.rb: code = (code << 1) | bit if code < 1 << 13 => code = (code << 1) | bit if code < 1 << 14 # a code longer than 13 bits is none anyway
+t4_kernel.rb: wrong = 1 => wrong = 2 # any value but 0 is the same
+t4_kernel.rb: more = run >= 64 ? 1 : 0 => more = run >= 64 ? 2 : 0 # any value but 0 is the same
+t4_kernel.rb: return step < 64 ? step : (step - 63) * 64 => return step <= 64 ? step : (step - 63) * 64 # step 64 stands for a run of 64 either way
+t4_kernel.rb: return step < 64 ? step : (step - 63) * 64 => return step < 65 ? step : (step - 63) * 64 # step 64 stands for a run of 64 either way
+t4_kernel.rb: if key < code => if key <= code # an equal one has returned already
+qr_kernel.rb: least = 1 << 30 => least = 2 << 30 # any large number
+qr_kernel.rb: least = 1 << 30 => least = 1 << 31 # any large number
+qr_kernel.rb: out.setbyte(0, 0x40 | (size >> 12)) => out.setbyte(0, 0x40 | (size << 12)) # no size has more than 12 bits, as 271 bytes are the most
+qr_kernel.rb: out.setbyte(0, 0x40 | (size >> 12)) => out.setbyte(0, 0x40 | (size >> 13)) # no size has more than 12 bits, as 271 bytes are the most
+qr_kernel.rb: a ^= 0x11D if a > 255 => a ^= 0x11D if a >= 255 # it is even there, so never 255
+qr_kernel.rb: rest = Array.new(checks, 0) => rest = Array.new(checks, 1) # it is set to 0 for each block
+qr_kernel.rb: while i < checks => while i <= checks # an element more, which is not read
+qr_kernel.rb: i = 0 => i = 1 # the first dot is written over by the corner
+qr_kernel.rb: dot(square, side, i, 6, 1 - (i & 1)) => dot(square, side, i, 6, 1 + (i & 1)) # only bit 0 is the colour
+qr_kernel.rb: dot(square, side, 6, i, 1 - (i & 1)) => dot(square, side, 6, i, 1 + (i & 1)) # only bit 0 is the colour
+qr_kernel.rb: write_format(square, side, 0, 0) => write_format(square, side, 1, 0) # it only keeps the places
+qr_kernel.rb: write_format(square, side, 0, 0) => write_format(square, side, 0, 1) # it only keeps the places
+qr_kernel.rb: x = -x if x < 0 => x = -x if x <= 0 # 0 is its own negative
+qr_kernel.rb: x = -x if x < 0 => x = -x if x < 1 # 0 is its own negative
+qr_kernel.rb: y = -y if y < 0 => y = -y if y <= 0 # 0 is its own negative
+qr_kernel.rb: y = -y if y < 0 => y = -y if y < 1 # 0 is its own negative
+qr_kernel.rb: x > y ? x : y => x >= y ? x : y # the same value
+qr_kernel.rb: while j <= 4 => while j <= 5 # what is drawn too much lies where the format is written later
+qr_kernel.rb: while i <= 4 => while i <= 5 # what is drawn too much lies where the format is written later
+qr_kernel.rb: dot(square, side, x + i, y + j, distance(i, j) == 1 ? 0 : 1) => dot(square, side, x - i, y + j, distance(i, j) == 1 ? 0 : 1) # the mark is the same turned around
+qr_kernel.rb: dot(square, side, x + i, y + j, distance(i, j) == 1 ? 0 : 1) => dot(square, side, x + i, y - j, distance(i, j) == 1 ? 0 : 1) # the mark is the same turned around
+qr_kernel.rb: while right > 0 => while right >= 0 # it goes from 1 to -1
+qr_kernel.rb: if n < total && square.getbyte(at) & 2 == 0 => if n < total && square.getbyte(at) & 3 == 0 # a free dot is still white there
+qr_kernel.rb: while y < side => while y <= side # there are no dots beyond the end
+qr_kernel.rb: when 0 then (x + y) & 1 == 0 => when 0 then (x - y) & 1 == 0 # a difference is as odd as a sum
+qr_kernel.rb: when 4 then (x / 3 + y / 2) & 1 == 0 => when 4 then (x / 3 - y / 2) & 1 == 0 # a difference is as odd as a sum
+qr_kernel.rb: when 6 then (x * y % 2 + x * y % 3) & 1 == 0 => when 6 then (x * y % 2 - x * y % 3) & 1 == 0 # a difference is as odd as a sum
+qr_kernel.rb: else ((x + y) % 2 + x * y % 3) & 1 == 0 => else ((x + y) % 2 - x * y % 3) & 1 == 0 # a difference is as odd as a sum
+qr_kernel.rb: else ((x + y) % 2 + x * y % 3) & 1 == 0 => else ((x - y) % 2 + x * y % 3) & 1 == 0 # a difference is as odd as a sum
+qr_kernel.rb: if x + 1 < side && y + 1 < side && square.getbyte(at + 1) & 1 == v && square.getbyte(at + side) & 1 == v && => if x + 1 < side && y + 1 <= side && square.getbyte(at + 1) & 1 == v && square.getbyte(at + side) & 1 == v && # there are no dots beyond the end
+qr_kernel.rb: if x + 1 < side && y + 1 < side && square.getbyte(at + 1) & 1 == v && square.getbyte(at + side) & 1 == v && => if x + 1 < side && y - 1 < side && square.getbyte(at + 1) & 1 == v && square.getbyte(at + side) & 1 == v && # there are no dots beyond the end
+qr_kernel.rb: off = -off if off < 0 => off = -off if off <= 0 # 0 is its own negative
+qr_kernel.rb: off = -off if off < 0 => off = -off if off < 1 # 0 is its own negative
+qr_kernel.rb: sum + (off + total - 1) / total * 10 - 10 => sum + (off + total - 2) / total * 10 - 10 # the black of a square with odd sides is never at a step
+qr_kernel.rb: last = -1 => last = 0 # a first white dot begins a run of 1 either way
+qr_kernel.rb: run = 0 => run = 1 # the first dot begins a run
+qr_kernel.rb: while i < side + 4 => while i <= side + 4 # so many white dots are no pattern
+qr_kernel.rb: while i < side + 4 => while i < side + 5 # so many white dots are no pattern
+qr_kernel.rb: sum += 40 if seen == 0x5D0 || (i < side && seen == 0x05D) => sum += 40 if seen == 0x5D0 || (i <= side && seen == 0x05D) # the pattern ends in black, and what comes after is white
+t4_kernel.rb: begun = get(st, 1) => begun = get(st, 2) # the code so far is 0 before the first mark too, and never after it
+fsk_kernel.rb: peak = 0 => peak = 1 # every tone that counts is stronger
+fsk_kernel.rb: run = 0 => run = 1 # the first run under a carrier has 8 slots before it already
+fsk_kernel.rb: mark_low = peak if mark_high == 0 || peak < mark_low => mark_low = peak if mark_high == 0 || peak <= mark_low # the same value
+fsk_kernel.rb: mark_high = peak if peak > mark_high => mark_high = peak if peak >= mark_high # the same value
+fsk_kernel.rb: space_low = peak if space_high == 0 || peak < space_low => space_low = peak if space_high == 0 || peak <= space_low # the same value
+fsk_kernel.rb: space_high = peak if peak > space_high => space_high = peak if peak >= space_high # the same value
+fsk_kernel.rb: peak = strong if strong > peak => peak = strong if strong >= peak # the same value
+fsk_kernel.rb: run += 1 if run < 16 => run += 1 if run <= 16 # more than 3 are the same
+fsk_kernel.rb: run += 1 if run < 16 => run += 1 if run < 17 # more than 3 are the same
+fsk_kernel.rb: m > (s >> 4) * weight(mark_low + mark_high, space_low + space_high) => m >= (s >> 4) * weight(mark_low + mark_high, space_low + space_high) # a tie of the two tones means nothing
+fsk_kernel.rb: (m >> 4) * weight(space_low + space_high, mark_low + mark_high) > s => (m >> 4) * weight(space_low + space_high, mark_low + mark_high) >= s # a tie of the two tones means nothing
+fsk_kernel.rb: m > s => m >= s # a tie of the two tones means nothing
+fsk_kernel.rb: weight > 128 ? 128 : weight => weight >= 128 ? 128 : weight # the same value
+hdlc_kernel.rb: BYTES = 21 => BYTES = 22 # a byte more between the numbers and the bytes, which nothing reads
+hdlc_kernel.rb: state = "\0" * (BYTES + max_size + 2) => state = "\0" * (BYTES + max_size + 3) # a byte after the last one, which nothing reads
+hdlc_kernel.rb: state.setbyte(3, 1) if repair => state.setbyte(3, 2) if repair # any value but 0 is the same
+ish.rb: @left = nil => nil # it is nil already
+ish.rb: @check = 0 => nil # the first piece of a file sets it
+ish.rb: @check = 0 => @check = 1 # the first piece of a file sets it
+ish.rb: raise ArgumentError, "data has 2**30 bytes or more" if size >= 1 << 30 => nil # a String of that size does not fit in the memory of a test
+ish.rb: raise ArgumentError, "data has 2**30 bytes or more" if size >= 1 << 30 => raise ArgumentError, "data has 2**30 bytes or more" if size > 1 << 30 # a String of that size does not fit in the memory of a test
+ish.rb: raise ArgumentError, "data has 2**30 bytes or more" if size >= 1 << 30 => raise ArgumentError, "data has 2**30 bytes or more" if size >= 2 << 30 # a String of that size does not fit in the memory of a test
+ish.rb: raise ArgumentError, "data has 2**30 bytes or more" if size >= 1 << 30 => raise ArgumentError, "data has 2**30 bytes or more" if size >= 1 << 31 # a String of that size does not fit in the memory of a test
+ish_kernel.rb: STATE_SIZE = 5937 => STATE_SIZE = 5938 # a byte after the last one, which nothing reads
+ish_kernel.rb: NAME = 288 => NAME = 289 # a byte between two parts, which nothing reads
+ish_kernel.rb: COME = 607 => COME = 608 # a byte between two parts, which nothing reads
+ish_kernel.rb: if EIGHT[middle] < c => if EIGHT[middle] <= c # an equal one has returned already
+ish_kernel.rb: v -= 1 if c > 127 => v -= 1 if c >= 127 # that character has returned already
+ish_kernel.rb: v -= 1 if c > 160 => v -= 1 if c >= 160 # that character has returned already
+ish_kernel.rb: while bits >= 7 || (i == 69 && bits > 0) => while bits > 7 || (i == 69 && bits > 0) # the same bits go out one byte later, and none are left at the end
+ish_kernel.rb: while bits >= 7 || (i == 69 && bits > 0) => while bits >= 8 || (i == 69 && bits > 0) # the same bits go out one byte later, and none are left at the end
+ish_kernel.rb: while bits >= 7 || (i == 69 && bits > 0) => while bits >= 7 || (i == 69 && bits >= 0) # the same bits go out one byte later, and none are left at the end
+ish_kernel.rb: while bits >= 7 || (i == 69 && bits > 0) => while bits >= 7 || (i == 69 && bits > 1) # the same bits go out one byte later, and none are left at the end
+ish_kernel.rb: elsif bits >= 15 => elsif bits > 15 # the same bits go out one byte later
+ish_kernel.rb: elsif bits >= 15 => elsif bits >= 16 # the same bits go out one byte later
+ish_kernel.rb: v = v < 0 || low < 0 ? -1 : v * 91 + low => v = v < 0 && low < 0 ? -1 : v * 91 + low # the check value finds a wrong character too
+ish_kernel.rb: v = v < 0 || low < 0 ? -1 : v * 91 + low => v = v < 0 || low < 0 ? 0 : v * 91 + low # the check value finds a wrong character too
+ish_kernel.rb: most = 8191 => most = 8192 # the check value finds a wrong character too
+ish_kernel.rb: most = 63 => most = 64 # the check value finds a wrong character too
+ish_kernel.rb: most = 127 => most = 128 # the check value finds a wrong character too
+ish_kernel.rb: c -= 64 if !second && c >= 201 && c <= 223 => c -= 64 if !second && c >= 201 && c <= 224 # 224 is never a last character, and the check value finds it
+ish_kernel.rb: size = 7 => size = 8 # no bits come after the last ones
+ish_kernel.rb: v = v < 0 || low < 0 ? -1 : v * 182 + low => v = v < 0 && low < 0 ? -1 : v * 182 + low # the check value finds a wrong character too
+ish_kernel.rb: v = v < 0 || low < 0 ? -1 : v * 182 + low => v = v < 0 || low < 0 ? 0 : v * 182 + low # the check value finds a wrong character too
+ish_kernel.rb: most = 32_767 => most = 32768 # the check value finds a wrong character too
+ish_kernel.rb: return "" if v < 0 || v > most => return "" if v < 0 && v > most # the check value finds a wrong character too
+ish_kernel.rb: line.setbyte(n, have & 255) if n < l + 2 => line.setbyte(n, have & 255) if n <= l + 2 # a byte more that nothing reads
+ish_kernel.rb: line.setbyte(n, have & 255) if n < l + 2 => line.setbyte(n, have & 255) if n < l + 3 # a byte more that nothing reads
+ish_kernel.rb: while c < l => while c <= l # the byte belongs to a line that is not used
+ish_kernel.rb: block.setbyte((l + 2) * l + c, sums.getbyte(l + (c + l - 2) % l)) => block.setbyte((l + 2) * l + c, sums.getbyte(l + (c - l - 2) % l)) # the remainder of a negative number is as large
+ish_kernel.rb: block = "\0" * ((l + 3) * l) => block = "\0" * ((l + 4) * l) # lines that are not used
+ish_kernel.rb: out = "\0" * (2 * l) => out = "\0" * (3 * l) # bytes that nothing reads
+ish_kernel.rb: d = l + (c - row + l) % l => d = l + (c - row - l) % l # the remainder of a negative number is as large
+ish_kernel.rb: line = read_line(st, LINE, 61) if line == "" && l != 61 && length == 78 => line = read_line(st, LINE, 61) if line == "" && l != 62 && length == 78 # the same line is read twice
+ish_kernel.rb: return "" if row == l + 2 && line.byteslice(l, 2) == st.byteslice(LAST, 2) => return "" if row == l + 2 && line.byteslice(l, 3) == st.byteslice(LAST, 2) # there are 2 bytes only
+ish_kernel.rb: return "" if row == l + 2 && line.byteslice(l, 2) == st.byteslice(LAST, 2) => return "" if row == l + 2 && line.byteslice(l, 2) == st.byteslice(LAST, 3) # there are 2 bytes only
+ish_kernel.rb: put(st, 28, right ? l : 61) => put(st, 28, right ? l : 62) # the file has failed already
+ish_kernel.rb: rows > l - 1 ? l - 1 : rows => rows >= l - 1 ? l - 1 : rows # the same value
+ish_kernel.rb: rows > l - 1 ? l - 1 : rows => rows > l - 2 ? l - 1 : rows # the same value
+ish_kernel.rb: left = l - 1 if left > l - 1 => left = l - 1 if left >= l - 1 # the same value
+ish_kernel.rb: left = l - 1 if left > l - 1 => left = l - 1 if left > l - 2 # the same value
+ish_kernel.rb: data = l - 1 if data > l - 1 => data = l - 1 if data >= l - 1 # the same value
+ish_kernel.rb: data = l - 1 if data > l - 1 => data = l - 1 if data > l - 2 # the same value
+ish_kernel.rb: out << st.byteslice(ROWS + row * l + 1, data) if data > 0 => out << st.byteslice(ROWS + row * l + 1, data) if data >= 0 # 0 bytes are none
+ish_kernel.rb: if st.getbyte(COME + row) == 0 && (row <= rows || (row == l && lost > 0)) => if st.getbyte(COME + row) == 0 && (row <= rows || (row == l && lost >= 0)) # the sums are made up for too, which changes nothing
+ish_kernel.rb: d = (c - b + l) % l => d = (c - b - l) % l # the remainder of a negative number is as large
+qr.rb: side = 0 => side = 1 # a side of 1 has 1 byte, which is as little a code
+qr.rb: return nil if side * side != dots.bytesize || inner < 21 || inner > 57 || inner % 4 != 1 => return nil if side * side != dots.bytesize || inner < 21 || inner > 57 && inner % 4 != 1 # no code of versions 1 to 10 has such a side, and what is read of it is nothing
+qr.rb: return nil if side * side != dots.bytesize || inner < 21 || inner > 57 || inner % 4 != 1 => return nil if side * side != dots.bytesize || inner < 21 || inner > 58 || inner % 4 != 1 # no code of versions 1 to 10 has such a side, and what is read of it is nothing
+qr.rb: while row < inner => while row <= inner # a row more, which is not read
+qr.rb: read == "" ? nil : read.byteslice(1, read.bytesize - 1) => read == "" ? nil : read.byteslice(1, read.bytesize + 1) # it ends where the String ends
+qr_kernel.rb: return "" if format < 0 => nil # with -1 as the format no block can be corrected
+qr_kernel.rb: best = -1 => best = 0 # with a format that is a guess no block can be corrected
+qr_kernel.rb: while format < 32 => while format <= 32 # 32 has the mask 0 of a level that is none, and is further off than the best
+qr_kernel.rb: while format < 32 => while format < 33 # 32 has the mask 0 of a level that is none, and is further off than the best
+qr_kernel.rb: if count < least => if count <= least # two formats are never as close, unless both places are as wrong
+qr_kernel.rb: while i < length => while i <= length # a byte more, which is written over by the first check byte
+qr_kernel.rb: out = Array.new(766, 0) => out = Array.new(767, 0) # an element that is not read, or all are set
+qr_kernel.rb: out = Array.new(766, 0) => out = Array.new(766, 1) # an element that is not read, or all are set
+qr_kernel.rb: x = 1 => x = 2 # all logarithms are 1 less, and each is used against another
+qr_kernel.rb: while i < 255 => while i <= 255 # the power 255 is the power 0 again
+qr_kernel.rb: while i < 255 => while i < 256 # the power 255 is the power 0 again
+qr_kernel.rb: before[0] = 1 => nil # the first gap sets it anew
+qr_kernel.rb: sums = Array.new(checks, 0) => sums = Array.new(checks, 1) # it is written before it is read
+qr_kernel.rb: places = Array.new(checks + 1, 0) => places = Array.new(checks + 2, 0) # an element more, which stays 0
+qr_kernel.rb: before = Array.new(checks + 1, 0) => before = Array.new(checks + 2, 0) # an element more, which stays 0
+qr_kernel.rb: places[0] = 1 => places[0] = 2 # the polynomial times 2 has the same roots, and the value and the slope both have the factor
+qr_kernel.rb: before[0] = 1 => before[0] = 2 # the first gap sets it anew
+qr_kernel.rb: while i > 0 => while i >= 0 # before[0] is set to 0 after it
+qr_kernel.rb: while i <= checks => while i < checks # the highest coefficient is 0 for all that can be corrected
+qr_kernel.rb: before[i] = raise_by(t, old, (255 - power) % 255) if longer => before[i] = raise_by(t, old, (255 - power) % 256) if longer # the powers are there twice in a row
+qr_kernel.rb: return false if degree > (checks > 10 ? checks / 2 : checks / 2 - 1) => return false if degree > (checks > 11 ? checks / 2 : checks / 2 - 1) # no code has 11 check bytes
+qr_kernel.rb: while j <= i => while j < i # what is left out is a multiple of the polynomial, which is 0 at its roots
+qr_kernel.rb: while place < size => while place <= size # one place beyond the end, which is no root of what can be corrected
+qr_kernel.rb: inverse = (256 - size + place) % 255 => inverse = (256 - size + place) % 256 # the powers are there twice in a row
+qr_kernel.rb: slope ^= term if i & 1 == 1 => slope ^= term if !(i & 1 == 1) # at a root the even terms add up to the same as the odd ones
+qr_kernel.rb: slope ^= term if i & 1 == 1 => slope ^= term if i & 1 != 1 # at a root the even terms add up to the same as the odd ones
+qr_kernel.rb: word.setbyte(place, word.getbyte(place) ^ raise_by(t, value, (255 - t[510 + slope]) % 255)) => word.setbyte(place, word.getbyte(place) ^ raise_by(t, value, (255 - t[510 + slope]) % 256)) # the powers are there twice in a row
+qr_kernel.rb: found == degree && right?(word, checks, t, sums) => found == degree || right?(word, checks, t, sums) # right? is there to be sure: none of 40000 words of all kinds needed it
+qr_kernel.rb: out = "\0" * (data.bytesize + 1) => out = "\0" * (data.bytesize - 1) # the buffer is never full, and what is returned is cut to size
+qr_kernel.rb: out = "\0" * (data.bytesize + 1) => out = "\0" * (data.bytesize + 2) # the buffer is never full, and what is returned is cut to size
+picture_sim.rb: def initialize(width:, height:, size: 80, turn: 0, tilt: 0, sideways: false, x: 0, y: 0, blur: 0, black: 30, white: 220, => def initialize(width:, height:, size: 81, turn: 0, tilt: 0, sideways: false, x: 0, y: 0, blur: 0, black: 30, white: 220, # the picture is as large in places as with 80
+picture_sim.rb: if @blur > 0 => if @blur >= 0 # an average of one place is that place
+picture_sim.rb: return -sine(degrees - 180) if degrees >= 180 => return -sine(degrees - 180) if degrees > 180 # the sine of 180 degrees is 0 either way
+picture_sim.rb: return -sine(degrees - 180) if degrees >= 180 => return -sine(degrees - 180) if degrees >= 181 # the sine of 180 degrees is 0 either way
+picture_sim.rb: return -sine(degrees - 180) if degrees >= 180 => return -sine(degrees + 180) if degrees >= 180 # a full turn more
+picture_sim.rb: 4096 * part / (40_500 - part) => 4097 * part / (40_500 - part) # it is off by less than a place
+picture_sim.rb: shorter = @width < @height ? @width : @height => shorter = @width <= @height ? @width : @height # the same value
+picture_sim.rb: longer = width > height ? width : height => longer = width >= height ? width : height # the same value
+picture_sim.rb: side = 1 if side < 1 => side = 1 if side <= 1 # a picture that is smaller than a place
+picture_sim.rb: side = 1 if side < 1 => side = 1 if side < 2 # a picture that is smaller than a place
+picture_sim.rb: side = 1 if side < 1 => side = 2 if side < 1 # a picture that is smaller than a place
+picture_sim.rb: i = near >= 64 ? place(across, near, side, longer, width) : -1 => i = near > 64 ? place(across, near, side, longer, width) : -1 # there only what is around is seen
+picture_sim.rb: i = near >= 64 ? place(across, near, side, longer, width) : -1 => i = near >= 65 ? place(across, near, side, longer, width) : -1 # there only what is around is seen
+picture_sim.rb: i = near >= 64 ? place(across, near, side, longer, width) : -1 => i = near >= 64 ? place(across, near, side, longer, width) : 0 # there only what is around is seen
+picture_sim.rb: j = near >= 64 ? place(down, near, side, longer, height) : -1 => j = near > 64 ? place(down, near, side, longer, height) : -1 # there only what is around is seen
+picture_sim.rb: j = near >= 64 ? place(down, near, side, longer, height) : -1 => j = near >= 65 ? place(down, near, side, longer, height) : -1 # there only what is around is seen
+picture_sim.rb: j = near >= 64 ? place(down, near, side, longer, height) : -1 => j = near >= 64 ? place(down, near, side, longer, height) : 0 # there only what is around is seen
+picture_sim.rb: sum += seen.getbyte(i + @blur + 1 < size ? from + (i + @blur + 1) * step : last) => sum += seen.getbyte(i + @blur + 2 < size ? from + (i + @blur + 1) * step : last) # that place is the last one
+picture_sim.rb: sum -= seen.getbyte(i - @blur > 0 ? from + (i - @blur) * step : from) => sum -= seen.getbyte(i - @blur >= 0 ? from + (i - @blur) * step : from) # that place is the first one
+picture_sim.rb: sum -= seen.getbyte(i - @blur > 0 ? from + (i - @blur) * step : from) => sum -= seen.getbyte(i - @blur > 1 ? from + (i - @blur) * step : from) # that place is the first one
+picture_sim.rb: light -= light * @shade * (@width - 1 - at % @width) / ((@width - 1) * 100) if @shade > 0 && @width > 1 => light -= light * @shade * (@width - 1 - at % @width) / ((@width - 1) * 100) if @shade >= 0 && @width > 1 # 0 percent of it is taken away
+picture_sim.rb: light += @random.normal * @noise / 256 if @noise > 0 => light += @random.normal * @noise / 256 if @noise >= 0 # a noise of 0 adds 0
+picture_sim.rb: light = 0 if light < 0 => light = 0 if light <= 0 # the same value
+picture_sim.rb: light = 0 if light < 0 => light = 0 if light < 1 # the same value
+picture_sim.rb: light = 255 if light > 255 => light = 255 if light >= 255 # the same value
+sequence.rb: @session = nil => nil # it is nil before it is set
+sequence.rb: @number = nil => nil # it is nil before it is set
+sequence.rb: @came = "\0" * window => nil # the first message begins a session, which sets it
+sequence.rb: @highest = -1 => @highest = 0 # the first number is marked as come either way
+sequence.rb: if number > @highest => if number >= @highest # one that is the highest was seen, and does not get here
+sequence.rb: skipped = @window if skipped > @window => skipped = @window if skipped >= @window # the same value
+sequence.rb: bytes.byteslice(HEAD, bytes.bytesize - HEAD) => bytes.byteslice(HEAD, bytes.bytesize + HEAD) # it ends where the String ends
+sequence.rb: number <= @highest - @window || @came.getbyte(number % @window) == 1 => number < @highest - @window || @came.getbyte(number % @window) == 1 # it has the place of the highest, which came
+sequence.rb: number = 0 if number < 0 => number = 0 if number <= 0 # the same value
+sequence.rb: number = 0 if number < 0 => number = 0 if number < 1 # the same value
+sequence.rb: while number < @highest => while number <= @highest # the highest came

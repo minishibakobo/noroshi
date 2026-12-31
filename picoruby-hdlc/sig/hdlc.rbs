@@ -1,0 +1,21 @@
+module HDLC
+  # One byte for each bit, 0 or 1.
+  type bits = String
+
+  class Encoder
+    @head: Integer
+    @tail: Integer
+
+    def initialize: (?head: Integer, ?tail: Integer) -> void
+    def encode: (String message) -> bits
+  end
+
+  class Decoder
+    @state: HDLCKernel::state
+
+    def initialize: (?max_size: Integer, ?repair: bool) -> void
+    def decode: (bits bits) -> Array[String]
+    def dropped: () -> Integer
+    def repaired: () -> Integer
+  end
+end

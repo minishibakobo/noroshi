@@ -1,0 +1,44 @@
+module PictureSim
+  # One byte for each place of a picture, 0 for black to 255 for white.
+  type picture = String
+
+  # @private
+  class Random
+    @state: Integer
+
+    def initialize: (Integer seed) -> void
+    def next16: () -> Integer
+    def normal: () -> Integer
+  end
+
+  class Camera
+    @width: Integer
+    @height: Integer
+    @size: Integer
+    @turn: Integer
+    @tilt: Integer
+    @sideways: bool
+    @x: Integer
+    @y: Integer
+    @blur: Integer
+    @black: Integer
+    @white: Integer
+    @around: Integer
+    @shade: Integer
+    @noise: Integer
+    @random: Random
+
+    def initialize: (width: Integer, height: Integer, ?size: Integer, ?turn: Integer, ?tilt: Integer, ?sideways: bool, ?x: Integer,
+      ?y: Integer, ?blur: Integer, ?black: Integer, ?white: Integer, ?around: Integer, ?shade: Integer, ?noise: Integer,
+      ?seed: Integer) -> void
+    def take: (picture picture, width: Integer) -> picture
+
+    private
+
+    def sine: (Integer degrees) -> Integer
+    def project: (picture picture, Integer width, Integer height) -> picture
+    def place: (Integer length, Integer near, Integer side, Integer longer, Integer count) -> Integer
+    def average: (picture seen, Integer size, Integer lines, Integer step, Integer line) -> picture
+    def expose: (picture seen) -> picture
+  end
+end

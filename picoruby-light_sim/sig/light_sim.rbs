@@ -1,0 +1,80 @@
+module LightSim
+  # Times of light in microseconds, as signed 32-bit little-endian integers: on is positive and off
+  # negative.
+  type blinks = String
+
+  # @private
+  class Random
+    @state: Integer
+    @normal: Array[Integer]?
+
+    def initialize: (Integer seed) -> void
+    def next16: () -> Integer
+    def normal: () -> Integer
+  end
+
+  class Clock
+    @random: Random
+    @step: Integer
+    @ppm: Integer
+    @stall: Integer
+    @stall_every: Integer
+    @stall_at: Integer
+
+    attr_reader time: Integer
+
+    def initialize: (?step: Integer, ?ppm: Integer, ?stall: Integer, ?stall_every: Integer, ?seed: Integer) -> void
+    def uptime_us: () -> Integer
+
+    private
+
+    def next_stall: () -> Integer
+  end
+
+  class LED
+    @clock: Clock
+    @level: Integer
+    @since: Integer
+    @blinks: blinks
+
+    def initialize: (clock: Clock) -> void
+    def write: (Integer value) -> Integer
+    def blinks: () -> blinks
+
+    private
+
+    def remember: () -> void
+  end
+
+  class Sensor
+    @blinks: blinks
+    @clock: Clock
+    @random: Random
+    @full: Integer
+    @dark: Integer
+    @light: Integer
+    @rise: Integer
+    @fall: Integer
+    @flicker: Integer
+    @period: Integer
+    @lamp: Integer
+    @lamp_at: Integer
+    @noise: Integer
+    @index: Integer
+    @left: Integer
+    @on: bool
+    @seen: Integer
+    @now: Integer
+
+    def initialize: (blinks blinks, clock: Clock, ?seed: Integer, ?full: Integer, ?dark: Integer, ?light: Integer,
+      ?rise: Integer, ?fall: Integer, ?flicker: Integer, ?flicker_hz: Integer, ?lamp: Integer, ?lamp_at: Integer,
+      ?noise: Integer) -> void
+    def read_raw: () -> Integer
+
+    private
+
+    def see: (Integer time) -> void
+    def next_blink: () -> void
+    def settle: (Integer time) -> void
+  end
+end

@@ -1,0 +1,23 @@
+# The computation behind HDLC. A program uses HDLC::Encoder and HDLC::Decoder.
+# @private
+module HDLCKernel
+  BYTES: Integer
+
+  # What a decoder remembers between two pieces of bits, of a size that never changes.
+  type state = String
+
+  def self.init: (Integer max_size, bool repair) -> state
+  def self.step: (state state, HDLC::bits bits) -> String
+  def self.dropped: (state state) -> Integer
+  def self.repaired: (state state) -> Integer
+  def self.size_at: (String out, Integer i) -> Integer
+  def self.encode: (String message, Integer head, Integer tail) -> HDLC::bits
+  def self.crc: (String bytes, Integer size) -> Integer
+
+  def self.flag: (HDLC::bits out, Integer n) -> Integer
+  def self.crc_ok?: (state st, Integer length) -> bool
+  def self.difference: (state st, Integer length) -> Integer
+  def self.mend?: (state st, Integer length) -> bool
+  def self.get: (String s, Integer i) -> Integer
+  def self.put: (String s, Integer i, Integer v) -> void
+end

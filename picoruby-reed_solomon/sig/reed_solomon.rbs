@@ -1,0 +1,24 @@
+module ReedSolomon
+  class Encoder
+    @data: Integer
+    @check: Integer
+    @polynomial: Integer
+    @first_root: Integer
+
+    def initialize: (data: Integer, check: Integer, ?polynomial: Integer, ?first_root: Integer) -> void
+    def encode: (String bytes) -> String
+  end
+
+  class Decoder
+    @data: Integer
+    @check: Integer
+    @polynomial: Integer
+    @first_root: Integer
+
+    def initialize: (data: Integer, check: Integer, ?polynomial: Integer, ?first_root: Integer) -> void
+    def decode: (String bytes, ?Array[Integer] lost) -> String?
+  end
+
+  # @private
+  def self.check: (Integer data, Integer check, Integer polynomial, Integer first_root) -> void
+end

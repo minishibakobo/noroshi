@@ -1,0 +1,21 @@
+module AX25
+  class Frame
+    attr_reader source: String
+    attr_reader destination: String
+    attr_reader path: Array[String]
+    attr_reader info: String
+
+    def initialize: (String source, String destination, Array[String] path, String info) -> void
+  end
+
+  class Encoder
+    @addresses: AX25Kernel::addresses
+
+    def initialize: (source: String, destination: String, ?path: Array[String]) -> void
+    def encode: (String info) -> String
+  end
+
+  class Decoder
+    def decode: (String bytes) -> Frame?
+  end
+end

@@ -1,0 +1,22 @@
+# The computation behind ConvolutionalCode. A program uses ConvolutionalCode::Encoder and ConvolutionalCode::Decoder.
+# @private
+module ConvolutionalCodeKernel
+  # What a decoder remembers between two pieces of bits, of a size that never changes.
+  type state = String
+
+  STATE_SIZE: Integer
+  WRONG: Integer
+  WAYS: Integer
+  LENGTH: Integer
+  SURE: Integer
+
+  def self.output: (Integer register, Integer first, Integer second) -> Integer
+  def self.parity: (Integer value) -> Integer
+  def self.encode: (String bits, Integer constraint, Integer first, Integer second) -> String
+  def self.init: (Integer constraint, Integer first, Integer second, Integer skip) -> state
+  def self.step: (state state, String bits) -> String
+  def self.finish: (state state) -> String
+  def self.differ: (Integer a, Integer b) -> Integer
+  def self.best_state: (Array[Integer] wrong, Integer states) -> Integer
+  def self.way_back: (state st, Integer states, Integer now, Integer count, Integer wanted) -> String
+end

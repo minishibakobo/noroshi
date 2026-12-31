@@ -1,0 +1,36 @@
+# The computation behind QR. A program uses QR::Encoder and QR::Decoder.
+# @private
+module QRKernel
+  CHECKS: Array[Integer]
+  BLOCKS: Array[Integer]
+
+  def self.room: (Integer version) -> Integer
+  def self.capacity: (Integer version, Integer level) -> Integer
+  def self.encode: (String bytes, Integer version, Integer level, Integer mask) -> String
+  def self.data_of: (String bytes, Integer version, Integer level) -> String
+  def self.times: (Integer a, Integer b) -> Integer
+  def self.blocks: (String data, Integer version, Integer level) -> String
+  def self.patterns: (String square, Integer side, Integer version) -> void
+  def self.dot: (String square, Integer side, Integer x, Integer y, Integer black) -> void
+  def self.distance: (Integer x, Integer y) -> Integer
+  def self.corner: (String square, Integer side, Integer x, Integer y) -> void
+  def self.mark: (String square, Integer side, Integer x, Integer y) -> void
+  def self.write_format: (String square, Integer side, Integer level, Integer mask) -> void
+  def self.format_bits: (Integer level, Integer mask) -> Integer
+  def self.format_place: (Integer side, Integer i) -> Integer
+  def self.place: (String square, Integer side, String bytes) -> void
+  def self.turn: (String square, Integer side, Integer mask) -> void
+  def self.masked?: (Integer mask, Integer x, Integer y) -> bool
+  def self.cost: (String square, Integer side) -> Integer
+  def self.lines_cost: (String square, Integer side, Integer line, Integer step) -> Integer
+  def self.decode: (String dots, Integer side) -> String
+  def self.read_format: (String dots, Integer side) -> Integer
+  def self.take: (String dots, Integer side, Integer version, Integer mask) -> String
+  def self.correct_blocks: (String bytes, Integer version, Integer level) -> String
+  def self.tables: () -> Array[Integer]
+  def self.raise_by: (Array[Integer] t, Integer a, Integer power) -> Integer
+  def self.correct: (String word, Integer checks, Array[Integer] t) -> bool
+  def self.right?: (String word, Integer checks, Array[Integer] t, Array[Integer] sums) -> bool
+  def self.bytes_of: (String data, Integer version) -> String
+  def self.bits_at: (String data, Integer at, Integer count) -> Integer
+end

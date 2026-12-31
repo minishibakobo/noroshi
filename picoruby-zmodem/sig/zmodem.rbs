@@ -1,0 +1,113 @@
+module Zmodem
+  # @private
+  ZRQINIT: Integer
+  # @private
+  ZRINIT: Integer
+  # @private
+  ZSINIT: Integer
+  # @private
+  ZACK: Integer
+  # @private
+  ZFILE: Integer
+  # @private
+  ZSKIP: Integer
+  # @private
+  ZNAK: Integer
+  # @private
+  ZABORT: Integer
+  # @private
+  ZFIN: Integer
+  # @private
+  ZRPOS: Integer
+  # @private
+  ZDATA: Integer
+  # @private
+  ZEOF: Integer
+  # @private
+  ZFERR: Integer
+  # @private
+  ZCOMPL: Integer
+  # @private
+  ZCOMMAND: Integer
+
+  # What a Sender and a Receiver have in common.
+  class Side
+    @timeout: Integer
+    @tries: Integer
+    @reader: ZmodemKernel::state
+    @out: String
+    @asked: String
+    @heard_at: Integer?
+    @tried: Integer
+    @ending: (:finished | :failed)?
+
+    def initialize: (?timeout: Integer, ?tries: Integer) -> void
+    def receive: (String bytes, Integer now) -> void
+    def transmit: () -> String
+    def finished?: () -> bool
+    def failed?: () -> bool
+
+    private
+
+    def read_tokens: (String out, Integer at, Integer now) -> void
+    def heard: (Integer now) -> void
+    def number: (String bytes, Integer at) -> Integer
+    def ask: (String bytes) -> void
+    def ask_again: () -> void
+  end
+
+  class Sender < Side
+    @name: String
+    @size: Integer
+    @phase: :hello | :offer | :data | :wait | :end | :goodbye
+    @wanted: Integer?
+    @at: Integer
+    @wide: bool
+    @all: bool
+    @window: Integer
+    @unanswered: Integer
+    @skipped: bool
+
+    def initialize: (name: String, size: Integer, ?timeout: Integer, ?tries: Integer) -> void
+    def wanted: () -> Integer?
+    def skipped?: () -> bool
+    def give: (String bytes) -> void
+
+    private
+
+    def header: (Integer kind, Integer position, Integer last) -> void
+    def ready: (Integer position, Integer flags) -> void
+    def data_from: (Integer position) -> void
+    def say_goodbye: () -> void
+    def piece: (String bytes, Integer letter) -> void
+    def garbled: () -> void
+    def ask_again: () -> void
+  end
+
+  class Receiver < Side
+    @phase: :hello | :offer | :data | :complete | :between
+    @data: String
+    @complete: bool
+    @expected: Integer?
+    @lost: bool
+
+    attr_reader name: String?
+    attr_reader size: Integer?
+    attr_reader position: Integer
+
+    def initialize: (?timeout: Integer, ?tries: Integer) -> void
+    def offered?: () -> bool
+    def accept: (?Integer position) -> void
+    def skip: () -> void
+    def data: () -> String
+    def complete?: () -> bool
+
+    private
+
+    def header: (Integer kind, Integer position, Integer last) -> void
+    def piece: (String bytes, Integer letter) -> void
+    def offer: (String bytes) -> void
+    def garbled: () -> void
+    def lose: () -> void
+  end
+end

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>noroshi speed</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: #fff; color: #1c1917; font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.25rem; margin: 0 0 .5rem; }
+h2 { font-size: 1rem; margin: 1.25rem 0 .25rem; }
+label { display: inline-block; margin: 0 1rem .5rem 0; }
+button, select { font: inherit; padding: .4rem .8rem; }
+output, #problem { display: block; margin-top: .5rem; }
+output b { font-size: 1.75rem; }
+#problem { color: #b91c1c; }
+#picture { display: none; position: fixed; left: 0; top: 0; image-rendering: pixelated; }
+.showing { overflow: hidden; }
+.showing main { display: none; }
+.showing #picture { display: block; }
+#video { width: 16rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>通り道の速さを測る</h1>
+<p>片方の端末で送り、もう片方で受けます。受ける側に、届いた中身の量が出ます。</p>
+<h2>送る</h2>
+<label>送り方 <select id="kind"><option value="codes">絵</option><option value="sound">音</option></select></label>
+<label data-for="codes">版 <select id="version"><option>3</option><option>6</option><option selected>10</option></select></label>
+<label data-for="codes">1枚の絵のQR <select id="tiles"><option>1</option><option selected>2</option><option>4</option><option>6</option><option>8</option></select></label>
+<label data-for="codes">毎秒の枚数 <select id="rate"><option>2</option><option>4</option><option>8</option><option selected>15</option><option>30</option></select></label>
+<label data-for="sound">速さ <select id="baud"><option>100</option><option>300</option><option>600</option><option selected>1200</option><option>2400</option><option>4800</option></select> bps</label>
+<label data-for="sound">1通のバイト数 <select id="size"><option>16</option><option>32</option><option selected>64</option><option>256</option></select></label>
+<div><button type="button" id="send">送り始める</button></div>
+<p>絵は画面いっぱいに出ます。クリックすると止まります。</p>
+<h2>受ける</h2>
+<div><button type="button" id="take">タブを取り込む</button></div>
+<p>音は、速さを送る側と同じにしてから取り込みます。</p>
+<output id="result"></output>
+<video id="video" playsinline muted></video>
+<p id="device"></p>
+<p id="problem" role="alert"></p>
+<p id="state" role="status">PicoRubyを読み込んでいます</p>
+</main>
+<canvas id="picture"></canvas>
+<script type="module" src="start_speed.js"></script>
+</body>
+</html>

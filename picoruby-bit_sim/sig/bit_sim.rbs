@@ -1,0 +1,27 @@
+module BitSim
+  # One byte for each bit, 0 or 1.
+  type bits = String
+
+  # @private
+  class Random
+    @state: Integer
+
+    def initialize: (Integer seed) -> void
+    def next16: () -> Integer
+    def happens?: (Integer rate) -> bool
+  end
+
+  class Path
+    @random: Random
+    @flip: Integer
+    @drop: Integer
+    @extra: Integer
+
+    attr_reader flipped: Integer
+    attr_reader dropped: Integer
+    attr_reader added: Integer
+
+    def initialize: (?flip: Integer, ?drop: Integer, ?extra: Integer, ?seed: Integer) -> void
+    def pass: (bits bits) -> bits
+  end
+end

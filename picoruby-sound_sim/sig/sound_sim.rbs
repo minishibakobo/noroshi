@@ -1,0 +1,40 @@
+module SoundSim
+  # Signed 16-bit little-endian samples of one channel.
+  type pcm = String
+
+  # @private
+  class Random
+    @state: Integer
+    @normal: Array[Integer]?
+
+    def initialize: (Integer seed) -> void
+    def next16: () -> Integer
+    def normal: () -> Integer
+  end
+
+  class Path
+    @random: Random
+    @ppm: Integer
+    @gain: Integer
+    @clip: Integer
+    @echo: Integer
+    @echo_samples: Integer
+    @gap: Integer
+    @per_ms: Integer
+    @gap_every: Integer
+    @noise: Integer
+    @smooth: Integer
+
+    def initialize: (sample_rate: Integer, ?seed: Integer, ?ppm: Integer, ?gain: Integer, ?clip: Integer,
+      ?lowpass: Integer, ?echo: Integer, ?echo_us: Integer, ?gap_ms: Integer, ?gap_every_ms: Integer,
+      ?noise: Integer) -> void
+    def pass: (pcm pcm) -> pcm
+
+    private
+
+    def sent: (pcm pcm) -> pcm
+    def next_gap: (Integer from) -> Integer
+    def sample: (pcm pcm, Integer i) -> Integer
+    def put: (pcm pcm, Integer i, Integer v) -> void
+  end
+end
