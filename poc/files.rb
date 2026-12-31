@@ -1,7 +1,8 @@
 # Sends or receives a file over TCP or a serial line, with ZMODEM or as lines of ish:
 #   files.rb send|receive zmodem|ish tcp:PORT|listen:PORT|tty:PATH FILE [KEY=NUMBER]...
-# FILE is the file to send, or the directory to receive into. A file that is there in part goes on
-# from its end. The gems know nothing of the line: the classes and the loops here join the two. On a
+# FILE is the file to send, or the directory to receive into. No file that is there is changed: if the
+# name is taken, the new one gets a number, as in photo-2.jpg. With ZMODEM a file that broke off waits as
+# NAME.SIZE.part, and one of the same name and size goes on from its end. The gems know nothing of the line: the classes and the loops here join the two. On a
 # board a UART goes in the place of Line, as it has the same write and a read that does not wait.
 #   flip=N   wrong bytes in 10000 of what comes in
 #   lose=N   bytes in 10000 that do not come in
@@ -43,9 +44,23 @@ def send_zmodem(line, path)
   sender.finished?
 end
 
+# The path for a new file +name+ in +directory+, with a number if there is one already.
+def free_path(directory, name)
+  dot = name.rindex(".")
+  dot = name.bytesize if dot.nil? || dot == 0
+  path = "#{directory}/#{name}"
+  number = 1
+  while File.exist?(path)
+    number += 1
+    path = "#{directory}/#{name.byteslice(0, dot)}-#{number}#{name.byteslice(dot, name.bytesize)}"
+  end
+  path
+end
+
 def receive_zmodem(line, directory)
   receiver = Zmodem::Receiver.new(timeout: 1000)
   file = nil
+  part = nil
   start = 0
   count = 0
   until receiver.finished? || receiver.failed?
@@ -54,9 +69,12 @@ def receive_zmodem(line, directory)
 
     receiver.receive(came, now)
     if receiver.offered?
-      target = "#{directory}/#{receiver.name}"
-      start = File.exist?(target) ? File.size(target) : 0
-      file = File.open(target, start > 0 ? "ab" : "wb")
+      file.close if file
+      # without a size nothing tells whether a part is of this file
+      part = receiver.size ? "#{directory}/#{receiver.name}.#{receiver.size}.part" : free_path(directory, "#{receiver.name}.part")
+      start = File.exist?(part) ? File.size(part) : 0
+      start = 0 if start > (receiver.size || 0)
+      file = File.open(part, start > 0 ? "ab" : "wb")
       receiver.accept(start)
     end
     data = receiver.data
@@ -64,7 +82,9 @@ def receive_zmodem(line, directory)
     count += data.bytesize
     if receiver.complete? && file
       file.close
-      puts "received #{receiver.name}, #{receiver.position} bytes from #{start}: complete"
+      target = free_path(directory, receiver.name)
+      File.rename(part, target)
+      puts "received #{File.basename(target)}, #{receiver.position} bytes from #{start}: complete"
       file = nil
     end
     bytes = receiver.transmit
@@ -118,8 +138,9 @@ def receive_ish(line, directory)
     kept = kept.byteslice(whole + 1, kept.bytesize)
   end
   data << decoder.finish
-  File.open("#{directory}/#{decoder.name}", "wb") { |file| file.write(data) } if decoder.complete?
-  puts "received #{decoder.name || 'nothing'}, #{data.bytesize} bytes of #{decoder.size || 0}: #{decoder.complete? ? 'complete' : 'not to be read'}"
+  target = free_path(directory, decoder.name) if decoder.complete?
+  File.open(target, "wb") { |file| file.write(data) } if target
+  puts "received #{target ? File.basename(target) : decoder.name || 'nothing'}, #{data.bytesize} bytes of #{decoder.size || 0}: #{decoder.complete? ? 'complete' : 'not to be read'}"
   decoder.complete?
 end
 

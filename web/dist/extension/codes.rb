@@ -63,16 +63,20 @@ class Pieces
   # How many are there, and how many are enough.
   attr_reader :got, :enough
 
-  def initialize(enough)
+  def initialize(enough, size)
     @enough = enough
+    @size = size
     @joiner = Fragment::Joiner.new
     @got = 0
   end
 
-  # Takes the next piece, and returns the text if there are enough.
+  # Whether pieces of +size+ bytes, of which +enough+ are enough, can be of this text: all have one size.
+  def fit?(enough, size) = enough == @enough && size == @size
+
+  # Takes the next piece, and returns the text if there are enough. A piece that cannot be is passed over.
   def take(piece)
     count = piece.getbyte(2)
-    return nil if @enough == 0 || @enough > count
+    return nil if @enough == 0 || @enough > count || piece.getbyte(1) >= count
 
     all = @joiner.join(piece)
     @got = count - (all ? 0 : @joiner.missing.size)
@@ -83,7 +87,10 @@ class Pieces
       code = ReedSolomon::Decoder.new(data: @enough, check: count - @enough)
       bytes = code.decode(bytes, all ? [] : @joiner.lost)
     end
-    bytes && bytes.byteslice(2, bytes.getbyte(0) * 256 + bytes.getbyte(1))
+    return nil if bytes.nil? || bytes.bytesize < 2
+
+    size = bytes.getbyte(0) * 256 + bytes.getbyte(1)
+    size > bytes.bytesize - 2 ? nil : bytes.byteslice(2, size)
   end
 end
 
@@ -104,17 +111,22 @@ class CodeReceiver
     @number = 0
   end
 
-  # Takes the bytes of a code and returns the text that is complete with it, or nil.
+  # Takes the bytes of a code and returns the text that is complete with it, or nil. What begins as a
+  # code with a number and is none is passed over.
   def take(bytes)
-    return plain(bytes) unless bytes.start_with?("\0") && bytes.bytesize > Code::HEAD + Code::PIECE
+    return plain(bytes) if bytes.getbyte(0) != 0
+    return nil if bytes.bytesize <= Code::HEAD + Code::PIECE
 
     number = bytes.byteslice(1, Code::NUMBER)
     # what is complete comes again and again
     return nil if @numbers.seen?(number)
 
-    @pieces = @begun[number] ||= Pieces.new(bytes.getbyte(Code::HEAD - 1))
+    enough = bytes.getbyte(Code::HEAD - 1)
+    piece = bytes.byteslice(Code::HEAD, bytes.bytesize - Code::HEAD)
+    @pieces = @begun[number]
+    @pieces = @begun[number] = Pieces.new(enough, piece.bytesize) unless @pieces && @pieces.fit?(enough, piece.bytesize)
     @begun.shift if @begun.size > MOST
-    text = @pieces.take(bytes.byteslice(Code::HEAD, bytes.bytesize - Code::HEAD))
+    text = @pieces.take(piece)
     return nil unless text
 
     @begun.delete(number)
@@ -131,7 +143,7 @@ class CodeReceiver
 
   # Without a number only the last text is known not to be new.
   def plain(bytes)
-    return nil if bytes == @text
+    return nil if bytes == "" || bytes == @text
 
     @number = 0
     @text = bytes

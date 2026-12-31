@@ -64,7 +64,7 @@ namespace :web do
   desc "Try the page in Chromium: one speaks and another hears it, and one shows what the camera of another sees. Needs the host build, playwright and python3"
   task :test do
     sh "node", "#{__dir__}/test/web_screen.js", out
-    %w[web.js web_qr.js].each { |file| sh "node", "#{__dir__}/test/#{file}", out, "#{__dir__}/#{BUILDS['host'][:bin]}" }
+    %w[web.js web_qr.js web_bad.js].each { |file| sh "node", "#{__dir__}/test/#{file}", out, "#{__dir__}/#{BUILDS['host'][:bin]}" }
   end
 
   # with the Python of Ubuntu 24.04, which has the bindings of python3-gi

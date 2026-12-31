@@ -16,6 +16,7 @@ Dir.mktmpdir do |dir|
   suite.(%w[], Dir["picoruby-*/test/*_test.rb"].sort)
   suite.(["lib/noroshi.rb", "test/links.rb", *Dir["protocols/*.rb"].sort], ["test/protocol_test.rb", "test/link_test.rb", "test/error_test.rb", "test/ish_loss_test.rb", "test/fec_test.rb", "test/task_test.rb", "test/picture_test.rb", "test/camera_test.rb"])
   suite.(["poc/app.rb"], ["test/listen_test.rb"])
+  suite.(["web/codes.rb"], ["test/codes_test.rb"])
   if build.start_with?("native")
     kernels = %w[HDLC FSK OOK Morse Light NRZI AX25 Ish Zmodem ConvolutionalCode ReedSolomon QR T4].map do |name|
       file = name == "ConvolutionalCode" ? "convolutional_code" : (name == "ReedSolomon" ? "reed_solomon" : name.downcase)

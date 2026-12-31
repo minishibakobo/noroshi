@@ -4,17 +4,17 @@ station = Station.new(sound)
 screen = Screen.new
 PAGE.ready
 loop do
-  command = PAGE.command
-  if command == ""
-    heard = station.listen
-    seen = screen.look
-    # it always sleeps, also if there are pictures without end: the browser draws and runs nothing else
-    # before a task does
-    sleep heard || seen ? 0.004 : 0.02
-    next
-  end
-
   begin
+    command = PAGE.command
+    if command == ""
+      heard = station.listen
+      seen = screen.look
+      # it always sleeps, also if there are pictures without end: the browser draws and runs nothing else
+      # before a task does
+      sleep heard || seen ? 0.004 : 0.02
+      next
+    end
+
     name, value = command.split(" ", 2)
     value ||= ""
     case name
@@ -32,6 +32,8 @@ loop do
     when "forget_codes" then screen.reset
     end
   rescue StandardError => e
+    # the next command, sound or picture may do
     PAGE.problem("#{e.class}: #{e.message}")
+    sleep 0.02
   end
 end

@@ -45,18 +45,26 @@ def carry(form, line, dir, settings)
   end
 end
 
+# With +there+, the files by name that are in the directory before, the file has to arrive under +as+ and
+# leave them as they are.
 wrong = 0
-way = lambda do |title, form, line, settings, again: nil, expected: true|
+way = lambda do |title, form, line, settings, again: nil, there: {}, as: "data.bin", expected: true|
   Dir.mktmpdir do |dir|
     FileUtils.mkdir_p("#{dir}/in")
+    there.each { |name, bytes| File.binwrite("#{dir}/in/#{name}", bytes) }
     File.binwrite("#{dir}/data.bin", DATA)
     puts "== #{title}#{"  [#{settings.join(' ')}]" unless settings.empty?}"
     $stdout.flush
     fine = carry(form, line, dir, settings)
-    fine = carry(form, line, dir, again) if again
-    path = "#{dir}/in/data.bin"
+    if again
+      # what has come waits under a name of its own
+      begun = Dir.children("#{dir}/in") - there.keys
+      fine = carry(form, line, dir, again) && begun.size == 1 && begun != [as]
+    end
+    path = "#{dir}/in/#{as}"
     got = File.exist?(path) ? File.binread(path) : ""
-    same = fine && got == DATA
+    after = Dir.children("#{dir}/in").sort.to_h { |name| [name, File.binread("#{dir}/in/#{name}")] }
+    same = fine && got == DATA && after == there.merge(as => DATA).sort.to_h
     puts "   結果: #{same ? "#{got.bytesize}バイトが一致（SHA-256 #{Digest::SHA256.hexdigest(got)[0, 12]}…）" : '届かなかった'}" \
          "#{'（予想どおり）' if !same && !expected}#{'  ← 予想と違う' if same != expected}", ""
     wrong += 1 if same != expected
@@ -76,6 +84,12 @@ else
   way.("ish、TCP", "ish", "tcp", [])
   way.("ish、TCP、62行ごとに2行が消え、改行が変わる", "ish", "tcp", %w[drop=2 crlf=1])
   way.("ish、擬似端末、62行ごとに2行が消える", "ish", "tty", %w[drop=2])
+  other = "関係のないファイル".b * 100
+  { "ZMODEM" => "zmodem", "ish" => "ish" }.each do |name, form|
+    way.("#{name}、同じ名前の別のファイルがある", form, "tcp", [], there: { "data.bin" => other }, as: "data-2.bin")
+    way.("#{name}、同じファイルを受信済み", form, "tcp", [], there: { "data.bin" => DATA, "data-2.bin" => other }, as: "data-3.bin")
+  end
+  way.("ZMODEM、同じ名前の別のファイルがあり、途中で切れて続きから", "zmodem", "tcp", %w[stop=15000], again: [], there: { "data.bin" => other }, as: "data-2.bin")
   way.("ish、TCP、62行ごとに3行が消える", "ish", "tcp", %w[drop=3], expected: false)
 end
 puts wrong.zero? ? "すべて予想どおり" : "#{wrong}件が予想と違う"
